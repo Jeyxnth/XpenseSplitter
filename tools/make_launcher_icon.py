@@ -1,6 +1,5 @@
 # Builds the launcher icon: vector layers for Android 8+, pixels for Android 7.x, and a preview.
-# A peacock coin carrying the rupee from the amount font, with the board's hard shadow and dotted
-# trim, on marigold.
+# A peacock coin carrying the rupee from the amount font, with the board's dotted trim, on marigold.
 #
 # Usage, from the repository root (needs Pillow, numpy and fontTools):
 #   python tools/make_launcher_icon.py app/src/main/res/font/board_semibold.ttf app/src/main/res preview.png
@@ -16,7 +15,6 @@ font_path, res, preview = sys.argv[1], sys.argv[2], sys.argv[3]
 f = TTFont(font_path); gs = f.getGlyphSet(); gname = f.getBestCmap()[0x20B9]
 bp = BoundsPen(gs); gs[gname].draw(bp); x0, y0, x1, y1 = bp.bounds
 C, R, H = 54.0, 24.0, 27.0          # centre, coin radius (safe zone 33), glyph height
-SHADOW = 2.0
 s = H / (y1 - y0); dx = C - (x0 + x1) / 2 * s; dy = C + (y0 + y1) / 2 * s
 MARIGOLD, INK, TEAL = "#F6C445", "#1B1600", "#00626C"
 
@@ -29,9 +27,7 @@ coin = circle(C, C, R)
 head = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated from the rupee in the amount font: a coin on marigold. -->\n'
         '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         '    android:width="108dp" android:height="108dp"\n    android:viewportWidth="108" android:viewportHeight="108">\n')
-coin_body = (f'        <group android:translateX="{SHADOW}" android:translateY="{SHADOW}">\n'
-               f'            <path android:fillColor="{INK}" android:pathData="{coin}" />\n        </group>\n'
-               f'        <path android:fillColor="{TEAL}" android:pathData="{coin}" />\n'
+coin_body = (               f'        <path android:fillColor="{TEAL}" android:pathData="{coin}" />\n'
                f'        <path android:fillColor="{MARIGOLD}" android:pathData="{glyph}" />\n')
 mono_body = (f'        <path android:strokeColor="#FF000000" android:strokeWidth="2.6" android:pathData="{circle(C, C, R - 1.3)}" />\n'
              f'        <path android:fillColor="#FF000000" android:pathData="{glyph}" />\n')
@@ -85,7 +81,6 @@ def render(n, mono_mode=False):
     if mono_mode:
         im.paste(light, mask=ImageChops.subtract(disc(C, C, R), disc(C, C, R - 2.6))); im.paste(light, mask=g)
     else:
-        im.paste((0x1B, 0x16, 0x00), mask=disc(C + SHADOW, C + SHADOW, R))
         im.paste((0x00, 0x62, 0x6C), mask=disc(C, C, R))
         im.paste((0xF6, 0xC4, 0x45), mask=g)
     return im

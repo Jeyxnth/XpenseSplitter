@@ -76,10 +76,10 @@
 - Rejected: hiding it from everyone (the creator couldn't finish); showing it to everyone.
 - Rests on: FirestoreGroupRepository.deleteGroup, HomeViewModel.
 
-## 2026-12-24 · The launcher icon is a peacock rupee coin with a hard shadow and dotted trim, on marigold
-- Decided by: Claude (default)
-- Why: it carries the rupee from the amount font and the board's paint, trim and shadow, so the icon reads as the same object as the app's boards and stays legible at 32px.
-- Rejected: a coin split by a diagonal gap (read as a struck-through rupee, "no money"); a coin split down the middle (the gap merged with the rupee's stem); the stock Android icon.
+## 2026-12-24 · The launcher icon is a peacock rupee coin with dotted trim, on marigold, with no shadow
+- Decided by: the designer (removed the shadow)
+- Why: it carries the rupee from the amount font and the board's paint and trim, so the icon reads as the same object as the app's boards and stays legible at 32px.
+- Rejected: a coin split by a diagonal gap (read as a struck-through rupee, "no money"); a coin split down the middle (the gap merged with the rupee's stem); a black offset shadow under the coin (removed by the designer); the stock Android icon.
 - Rests on: tools/make_launcher_icon.py, DESIGN.md (Colour, Lorry-art trim).
 
 ## 2026-12-24 · Plaque buttons press into their shadow instead of scaling
