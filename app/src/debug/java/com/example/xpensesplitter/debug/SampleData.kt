@@ -44,7 +44,7 @@ object SampleData {
             member("u-asha", "Asha", upi = "asha@okaxis"),
             member(ME, "Priya"),
             member("u-rahul", "Rahul", upi = "rahul.m@ybl"),
-            member("u-kabir", "Kabir"),
+            member("u-kabir", "Kabir", upi = "kabir.mehta@okicici"),
             member("u-dev", "Dev", current = false),
         ),
         inviteCode = "KQ7M4XPA",

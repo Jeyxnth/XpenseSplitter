@@ -108,4 +108,46 @@
     <string name="colour_leaf">Leaf green</string>
     <string name="colour_sky">Sky blue</string>
     <string name="colour_brick">Brick red</string>
+
+    <!-- Settle up -->
+    <string name="settle_title">Settle up</string>
+    <string name="settle_you_pay">You pay %1$s</string>
+    <string name="settle_they_pay">%1$s pays you</string>
+    <string name="settle_to_upi">To %1$s</string>
+    <string name="settle_nothing_owed">Nothing is owed between you right now.</string>
+    <string name="settle_amount_label">Amount</string>
+    <string name="settle_owe_total">You owe %1$s %2$s in all. You can pay part of it.</string>
+    <string name="settle_owed_total">%1$s owes you %2$s in all.</string>
+    <string name="settle_amount_empty">Enter an amount</string>
+    <string name="settle_amount_zero">Enter more than ₹0</string>
+    <string name="settle_amount_invalid">Enter an amount like 450 or 450.50</string>
+    <string name="settle_pay_upi">Pay with UPI</string>
+    <string name="settle_pay_help">Your UPI app opens with %1$s and the amount filled in. Check the details, then pay with your PIN.</string>
+    <string name="settle_chooser">Pay with</string>
+    <string name="settle_copy_upi">Copy UPI ID</string>
+    <string name="settle_show_qr">Show QR</string>
+    <string name="settle_copied">UPI ID copied</string>
+    <string name="settle_no_upi_app">There\'s no UPI app on this phone. Copy %1$s\'s UPI ID, or show the QR and pay from another phone.</string>
+    <string name="settle_no_upi_id">%1$s hasn\'t added a UPI ID yet. Pay them another way, then record it below.</string>
+    <string name="settle_other_way_header">Paid another way?</string>
+    <string name="settle_other_way_help">Cash, a bank transfer or a UPI app you opened yourself. Record it so the balances update.</string>
+    <string name="settle_record_paid">Record a payment</string>
+    <string name="settle_received_help">Got the money in cash or by UPI? Record it so the balances update.</string>
+    <string name="settle_record_received">%1$s paid me</string>
+    <string name="settle_confirm_upi_title">Did the payment go through?</string>
+    <string name="settle_confirm_upi_body">Record it only if your UPI app showed your payment of %2$s to %1$s as successful.</string>
+    <string name="settle_confirm_yes_paid">Yes, I paid</string>
+    <string name="settle_confirm_not_yet">Not yet</string>
+    <string name="settle_confirm_title">Record this payment?</string>
+    <string name="settle_confirm_paid_body">You paid %1$s %2$s.</string>
+    <string name="settle_confirm_received_body">%1$s paid you %2$s.</string>
+    <string name="settle_confirm_record">Record it</string>
+    <string name="settle_cancel">Cancel</string>
+    <string name="settle_qr_title">Pay %1$s %2$s</string>
+    <string name="settle_qr_body">Scan with any UPI app to pay.</string>
+    <string name="settle_close">Close</string>
+    <string name="cd_settle_qr">QR code to pay %1$s %2$s by UPI</string>
+    <string name="settle_unavailable">This payment isn\'t available any more. The person may have left the group.</string>
+    <string name="settle_recorded_paid">Recorded: you paid %1$s %2$s</string>
+    <string name="settle_recorded_received">Recorded: %1$s paid you %2$s</string>
 </resources>

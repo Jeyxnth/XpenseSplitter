@@ -19,11 +19,14 @@ import com.example.xpensesplitter.ui.home.HomeUiState
 import com.example.xpensesplitter.ui.profile.ProfileScreen
 import com.example.xpensesplitter.ui.profile.ProfileUiState
 import com.example.xpensesplitter.ui.theme.XpenseTheme
+import com.example.xpensesplitter.ui.settle.ConfirmKind
+import com.example.xpensesplitter.ui.settle.SettleUpMapper
+import com.example.xpensesplitter.ui.settle.SettleUpScreen
 
 /**
  * Renders screens from synthetic data for design review. Debug builds only.
  *   adb shell am start -n com.example.xpensesplitter/.debug.DesignPreviewActivity \
- *     --es screen home|home_empty|home_loading|group|group_balances|group_alone|profile --es theme light|dark --ez offline true
+ *     --es screen home|home_empty|home_loading|group|group_balances|group_alone|profile|settle|settle_noapp|settle_noupi|settle_receive|settle_confirm|settle_qr --es theme light|dark --ez offline true
  */
 class DesignPreviewActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,6 +74,34 @@ class DesignPreviewActivity : ComponentActivity() {
                             onTheme = { state = state.copy(theme = it) },
                             onSave = { state = state.copy(canSave = false) },
                             onSignOut = {},
+                        )
+                    }
+                    "settle", "settle_noapp", "settle_noupi", "settle_receive", "settle_confirm", "settle_qr" -> {
+                        val group = if (screen == "settle_noupi") {
+                            SampleData.goa.copy(members = SampleData.goa.members.mapValues { (_, m) -> m.copy(upiId = null) })
+                        } else SampleData.goa
+                        val (me, other) = if (screen == "settle_receive") "u-kabir" to SampleData.ME else SampleData.ME to "u-kabir"
+                        var state by remember {
+                            mutableStateOf(
+                                SettleUpMapper.map(group, SampleData.goaExpenses, SampleData.goaSettlements, me, other).copy(
+                                    offline = offline,
+                                    confirm = if (screen == "settle_confirm") ConfirmKind.AFTER_UPI else null,
+                                ),
+                            )
+                        }
+                        SettleUpScreen(
+                            state = state,
+                            snackbar = snackbar,
+                            hasUpiApp = screen != "settle_noapp",
+                            onBack = {},
+                            onAmountChange = { state = state.copy(amountText = it, amountError = null) },
+                            onPay = {},
+                            onCopyUpi = {},
+                            onShowQr = { true },
+                            onRecordOtherWay = {},
+                            onConfirm = { state = state.copy(confirm = null) },
+                            onDismissConfirm = { state = state.copy(confirm = null) },
+                            initialShowQr = screen == "settle_qr",
                         )
                     }
                     else -> {
