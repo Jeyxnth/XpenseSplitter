@@ -31,6 +31,7 @@ The Java/XML app is rebuilt in Kotlin and Jetpack Compose, for Android only, on 
   - the receiver can also answer "I didn't get this".
 - **Invites:** share a link, show a QR code, scan a code, or type it in. Before joining, you see which group it is.
 - **Profile:** name, letter-avatar colour, UPI ID, theme (system, light, dark).
+- **About (in Profile):** the privacy policy, open-source licences (with the full font licences), the version, and "© 2026 Giant". The policy is one file, `docs/legal/privacy-policy.md`, bundled into the app; host the same file for the Play listing's privacy-policy URL.
 - **Offline:** everything works offline. Unsynced rows are marked "Not synced", and a banner shows when the phone is offline.
 
 Old email-based groups from the Java app are left untouched in Firestore and not shown. Expenses saved as percentages or shares still load, and open as amounts when edited.

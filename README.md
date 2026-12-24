@@ -104,6 +104,12 @@ Contributions are welcome! Feel free to fork this repository, open an issue, or 
 
 This project is intended for educational and learning purposes.
 
+© 2026 Giant. The code is under the MIT License (see [LICENSE](LICENSE)). The fonts are under the SIL Open Font License 1.1 ([Bricolage Grotesque](docs/legal/OFL-BricolageGrotesque.txt), [Figtree](docs/legal/OFL-Figtree.txt)).
+
+## 🔒 Privacy
+
+See the [privacy policy](docs/legal/privacy-policy.md). The app shows the same text under Profile → Privacy policy.
+
 ---
 
 ## 👨‍💻 Author

@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 /** Every place the signed-in app can go. Sign-in sits outside this back stack. */
 @Serializable data object HomeKey : NavKey
 @Serializable data object ProfileKey : NavKey
+@Serializable data object PrivacyKey : NavKey
+@Serializable data object LicencesKey : NavKey
 @Serializable data class JoinKey(val code: String? = null) : NavKey
 @Serializable data class GroupKey(val groupId: String, val balances: Boolean = false) : NavKey
 @Serializable data class SettleKey(val groupId: String, val otherUid: String) : NavKey

@@ -1,5 +1,7 @@
 package com.example.xpensesplitter.ui.nav
 
+import com.example.xpensesplitter.ui.about.LicencesScreen
+import com.example.xpensesplitter.ui.about.PrivacyPolicyScreen
 import androidx.compose.ui.platform.LocalContext
 import com.example.xpensesplitter.domain.FeedKind
 import com.example.xpensesplitter.domain.Reminders
@@ -152,7 +154,11 @@ fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinC
             ),
             entryProvider = entryProvider {
                 entry<HomeKey> { HomeRoute(snackbar, backStack) }
-                entry<ProfileKey> { ProfileRoute(snackbar, onBack = ::back) }
+                entry<ProfileKey> {
+                    ProfileRoute(snackbar, onBack = ::back, onPrivacy = { backStack.add(PrivacyKey) }, onLicences = { backStack.add(LicencesKey) })
+                }
+                entry<PrivacyKey> { PrivacyPolicyScreen(onBack = ::back) }
+                entry<LicencesKey> { LicencesScreen(onBack = ::back) }
                 entry<GroupKey> { key -> GroupRoute(key, snackbar, backStack, onBack = ::back) }
                 entry<SettleKey> { key ->
                     SettleUpRoute(
@@ -381,7 +387,7 @@ private fun GroupRoute(key: GroupKey, snackbar: SnackbarHostState, backStack: Na
 }
 
 @Composable
-private fun ProfileRoute(snackbar: SnackbarHostState, onBack: () -> Unit) {
+private fun ProfileRoute(snackbar: SnackbarHostState, onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Unit) {
     val vm = hiltViewModel<ProfileViewModel>()
     val state by vm.state.collectAsStateWithLifecycle()
     val resources = LocalResources.current
@@ -398,5 +404,7 @@ private fun ProfileRoute(snackbar: SnackbarHostState, onBack: () -> Unit) {
         onTheme = vm::onTheme,
         onSave = vm::save,
         onSignOut = vm::signOut,
+        onPrivacy = onPrivacy,
+        onLicences = onLicences,
     )
 }

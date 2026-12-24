@@ -76,6 +76,8 @@ class DesignPreviewActivity : ComponentActivity() {
                             onTheme = { state = state.copy(theme = it) },
                             onSave = { state = state.copy(canSave = false) },
                             onSignOut = {},
+                            onPrivacy = {},
+                            onLicences = {},
                         )
                     }
                     "settle", "settle_noapp", "settle_noupi", "settle_receive", "settle_confirm", "settle_qr" -> {

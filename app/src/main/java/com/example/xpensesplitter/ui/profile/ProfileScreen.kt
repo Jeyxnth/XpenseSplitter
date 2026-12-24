@@ -1,5 +1,12 @@
 package com.example.xpensesplitter.ui.profile
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.ui.platform.LocalContext
+import com.example.xpensesplitter.ui.about.COPYRIGHT_HOLDER
+import com.example.xpensesplitter.ui.about.COPYRIGHT_YEAR
+import com.example.xpensesplitter.ui.components.CardDivider
+import com.example.xpensesplitter.ui.components.ListCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -98,6 +105,8 @@ fun ProfileScreen(
     onTheme: (ThemeMode) -> Unit,
     onSave: () -> Unit,
     onSignOut: () -> Unit,
+    onPrivacy: () -> Unit,
+    onLicences: () -> Unit,
 ) {
     val paint = Xpense.colors.paint(state.avatar.paint())
     val bar = Xpense.colors.bar
@@ -234,7 +243,39 @@ fun ProfileScreen(
                     Text(stringResource(R.string.profile_sign_out))
                 }
             }
+
+            SectionHeader(stringResource(R.string.about_header))
+            ListCard {
+                AboutRow(stringResource(R.string.about_privacy), onPrivacy)
+                CardDivider(16.dp)
+                AboutRow(stringResource(R.string.about_licences), onLicences)
+            }
+            val version = LocalContext.current.let { c ->
+                runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrNull().orEmpty()
+            }
+            Text(
+                stringResource(R.string.about_version, version) + "\n" + stringResource(R.string.about_copyright, COPYRIGHT_YEAR, COPYRIGHT_HOLDER),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+            )
         }
+    }
+}
+
+@Composable
+private fun AboutRow(label: String, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

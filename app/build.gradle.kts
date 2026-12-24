@@ -52,6 +52,14 @@ android {
     }
 }
 
+// The privacy policy and font licences live in docs/legal and ship as app assets,
+// so the copy in the app and the copy for the Play listing are the same file.
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addStaticSourceDirectory("../docs/legal")
+    }
+}
+
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 

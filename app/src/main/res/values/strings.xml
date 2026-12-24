@@ -409,4 +409,13 @@
     <string name="settings_repeating_paused">Paused: someone in it has left the group</string>
     <string name="settings_stop_title">Stop repeating %1$s?</string>
     <string name="settings_stop_body">No more copies will be added. The ones already added stay.</string>
+    <!-- About, privacy and licences -->
+    <string name="about_header">About</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_licences">Open-source licences</string>
+    <string name="about_licences_intro">XpenseSplitter is built with these fonts and libraries.</string>
+    <string name="about_show_licence">Show licence</string>
+    <string name="about_hide_licence">Hide licence</string>
+    <string name="about_version">XpenseSplitter %1$s</string>
+    <string name="about_copyright">© %1$s %2$s</string>
 </resources>
