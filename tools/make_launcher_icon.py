@@ -1,8 +1,8 @@
 # Builds the launcher icon: vector layers for Android 8+, pixels for Android 7.x, and a preview.
-# A peacock coin carrying the rupee from the amount font, with the board's dotted trim, on marigold.
+# A lime coin carrying the rupee from the display font, on near-black: the home card's colours.
 #
 # Usage, from the repository root (needs Pillow, numpy and fontTools):
-#   python tools/make_launcher_icon.py app/src/main/res/font/board_semibold.ttf app/src/main/res preview.png
+#   python tools/make_launcher_icon.py app/src/main/res/font/display_extrabold.ttf app/src/main/res preview.png
 import math, sys
 from PIL import Image, ImageDraw, ImageChops
 from fontTools.ttLib import TTFont
@@ -16,24 +16,23 @@ f = TTFont(font_path); gs = f.getGlyphSet(); gname = f.getBestCmap()[0x20B9]
 bp = BoundsPen(gs); gs[gname].draw(bp); x0, y0, x1, y1 = bp.bounds
 C, R, H = 54.0, 24.0, 27.0          # centre, coin radius (safe zone 33), glyph height
 s = H / (y1 - y0); dx = C - (x0 + x1) / 2 * s; dy = C + (y0 + y1) / 2 * s
-MARIGOLD, INK, TEAL = "#F6C445", "#1B1600", "#00626C"
+BG, INK, LIME = "#151515", "#151515", "#D7F36B"
 
 # ---------- vectors
 sp = SVGPathPen(gs); gs[gname].draw(TransformPen(sp, (s, 0, 0, -s, dx, dy))); glyph = sp.getCommands()
 def circle(cx, cy, r):
     return f"M{cx - r:.3f},{cy:.3f}a{r:.3f},{r:.3f} 0,1 1,{2 * r:.3f},0a{r:.3f},{r:.3f} 0,1 1,{-2 * r:.3f},0z"
-dots = "".join(circle(C + 29 * math.cos(a), C + 29 * math.sin(a), 1.15) for a in (2 * math.pi * k / 24 + math.pi / 24 for k in range(24)))
 coin = circle(C, C, R)
-head = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated from the rupee in the amount font: a coin on marigold. -->\n'
+head = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated from the rupee in the display font: a lime coin on near-black. -->\n'
         '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
         '    android:width="108dp" android:height="108dp"\n    android:viewportWidth="108" android:viewportHeight="108">\n')
-coin_body = (               f'        <path android:fillColor="{TEAL}" android:pathData="{coin}" />\n'
-               f'        <path android:fillColor="{MARIGOLD}" android:pathData="{glyph}" />\n')
+coin_body = (               f'        <path android:fillColor="{LIME}" android:pathData="{coin}" />\n'
+               f'        <path android:fillColor="{INK}" android:pathData="{glyph}" />\n')
 mono_body = (f'        <path android:strokeColor="#FF000000" android:strokeWidth="2.6" android:pathData="{circle(C, C, R - 1.3)}" />\n'
              f'        <path android:fillColor="#FF000000" android:pathData="{glyph}" />\n')
-fg = head + f'    <path android:fillColor="{INK}" android:pathData="{dots}" />\n' + coin_body.replace('        ', '    ', 1).replace('\n        ', '\n    ') + '</vector>\n'
-mono = head + f'    <path android:fillColor="#FF000000" android:pathData="{dots}" />\n' + mono_body.replace('        ', '    ', 1).replace('\n        ', '\n    ') + '</vector>\n'
-bg = head + f'    <path android:fillColor="{MARIGOLD}" android:pathData="M0,0h108v108h-108z" />\n</vector>\n'
+fg = head + coin_body.replace('        ', '    ', 1).replace('\n        ', '\n    ') + '</vector>\n'
+mono = head + mono_body.replace('        ', '    ', 1).replace('\n        ', '\n    ') + '</vector>\n'
+bg = head + f'    <path android:fillColor="{BG}" android:pathData="M0,0h108v108h-108z" />\n</vector>\n'
 for name, body in (("ic_launcher_foreground", fg), ("ic_launcher_monochrome", mono), ("ic_launcher_background", bg)):
     open(f"{res}/drawable/{name}.xml", "w", encoding="utf-8", newline="\n").write(body)
 
@@ -70,19 +69,15 @@ def render(n, mono_mode=False):
             m = blank(); ImageDraw.Draw(m).polygon([((x + ox) * k, y * k) for x, y in c], fill=1)
             wind += np.asarray(m, dtype=np.int32) * (1 if area(c) > 0 else -1)
         return Image.fromarray(((wind != 0) * 255).astype("uint8"), "L")
-    bgc = (0x2B, 0x2E, 0x2A) if mono_mode else (0xF6, 0xC4, 0x45)
+    bgc = (0x2B, 0x2E, 0x2A) if mono_mode else (0x15, 0x15, 0x15)
     im = Image.new("RGB", (n, n), bgc)
-    dots_m = blank()
-    for i in range(24):
-        a = 2 * math.pi * i / 24 + math.pi / 24; disc(C + 29 * math.cos(a), C + 29 * math.sin(a), 1.15, dots_m)
     light = (0xE8, 0xE6, 0xD8)
-    im.paste(light if mono_mode else (0x1B, 0x16, 0x00), mask=dots_m)
     g = glyph_mask(0)
     if mono_mode:
         im.paste(light, mask=ImageChops.subtract(disc(C, C, R), disc(C, C, R - 2.6))); im.paste(light, mask=g)
     else:
-        im.paste((0x00, 0x62, 0x6C), mask=disc(C, C, R))
-        im.paste((0xF6, 0xC4, 0x45), mask=g)
+        im.paste((0xD7, 0xF3, 0x6B), mask=disc(C, C, R))
+        im.paste((0x15, 0x15, 0x15), mask=g)
     return im
 def full(n, mono_mode=False): return render(n * 4, mono_mode).resize((n, n), Image.LANCZOS)
 def masked(im, shape):

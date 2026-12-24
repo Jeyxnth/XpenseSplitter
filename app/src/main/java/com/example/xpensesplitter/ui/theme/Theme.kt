@@ -28,80 +28,84 @@ import com.example.xpensesplitter.domain.model.ThemeMode
 // ------------------------------------------------------------------ colour
 
 private val LightScheme = lightColorScheme(
-    primary = Color(0xFF00626C),
+    primary = Color(0xFF141414),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFB5ECF2),
-    onPrimaryContainer = Color(0xFF00262A),
-    secondary = Color(0xFF6B5D2F),
+    primaryContainer = Color(0xFFE4F7A0),
+    onPrimaryContainer = Color(0xFF1E2A00),
+    secondary = Color(0xFF4A5A1C),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFFFE08A),
-    onSecondaryContainer = Color(0xFF261A00),
-    tertiary = Color(0xFF8A4A00),
+    secondaryContainer = Color(0xFFE4F7A0),
+    onSecondaryContainer = Color(0xFF1E2A00),
+    tertiary = Color(0xFFA84B12),
     onTertiary = Color(0xFFFFFFFF),
-    background = Color(0xFFF2F3EE),
-    onBackground = Color(0xFF1A1C18),
-    surface = Color(0xFFFAFBF7),
-    onSurface = Color(0xFF1A1C18),
-    surfaceVariant = Color(0xFFE1E4DC),
-    onSurfaceVariant = Color(0xFF454A42),
+    tertiaryContainer = Color(0xFFFFE1CC),
+    onTertiaryContainer = Color(0xFF3A1500),
+    background = Color(0xFFF4F3EF),
+    onBackground = Color(0xFF141414),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF141414),
+    surfaceVariant = Color(0xFFEFEEE9),
+    onSurfaceVariant = Color(0xFF62625D),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFEEF0E9),
-    surfaceContainer = Color(0xFFE8EBE3),
-    surfaceContainerHigh = Color(0xFFE1E4DC),
-    surfaceContainerHighest = Color(0xFFDADDD5),
-    surfaceBright = Color(0xFFFAFBF7),
-    surfaceDim = Color(0xFFDADDD5),
-    outline = Color(0xFF737970),
-    outlineVariant = Color(0xFFC5C9BF),
+    surfaceContainerLow = Color(0xFFFAF9F6),
+    surfaceContainer = Color(0xFFEFEEE9),
+    surfaceContainerHigh = Color(0xFFE8E7E1),
+    surfaceContainerHighest = Color(0xFFE1E0DA),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFE1E0DA),
+    outline = Color(0xFF8A8984),
+    outlineVariant = Color(0xFFE3E2DC),
     error = Color(0xFFB3261E),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFF9DEDC),
     onErrorContainer = Color(0xFF410E0B),
-    inverseSurface = Color(0xFF2F312D),
-    inverseOnSurface = Color(0xFFF0F1EA),
-    inversePrimary = Color(0xFF82D3DD),
+    inverseSurface = Color(0xFF141414),
+    inverseOnSurface = Color(0xFFF4F3EF),
+    inversePrimary = Color(0xFFD7F36B),
     scrim = Color(0xFF000000),
 )
 
 private val DarkScheme = darkColorScheme(
-    primary = Color(0xFF82D3DD),
-    onPrimary = Color(0xFF00363B),
-    primaryContainer = Color(0xFF004F57),
-    onPrimaryContainer = Color(0xFFB5ECF2),
-    secondary = Color(0xFFD9C68C),
-    onSecondary = Color(0xFF3A2F05),
-    secondaryContainer = Color(0xFF4D3B00),
-    onSecondaryContainer = Color(0xFFFFE08A),
-    tertiary = Color(0xFFF2B46E),
-    onTertiary = Color(0xFF4A2800),
-    background = Color(0xFF111310),
-    onBackground = Color(0xFFE2E3DC),
-    surface = Color(0xFF181B16),
-    onSurface = Color(0xFFE2E3DC),
-    surfaceVariant = Color(0xFF2C2F29),
-    onSurfaceVariant = Color(0xFFC4C8BD),
-    surfaceContainerLowest = Color(0xFF0C0E0B),
-    surfaceContainerLow = Color(0xFF1D201B),
-    surfaceContainer = Color(0xFF222520),
-    surfaceContainerHigh = Color(0xFF2C2F29),
-    surfaceContainerHighest = Color(0xFF373A34),
-    surfaceBright = Color(0xFF373A34),
-    surfaceDim = Color(0xFF111310),
-    outline = Color(0xFF8E9388),
-    outlineVariant = Color(0xFF43483F),
+    primary = Color(0xFFD7F36B),
+    onPrimary = Color(0xFF141414),
+    primaryContainer = Color(0xFF3A4A12),
+    onPrimaryContainer = Color(0xFFE4F7A0),
+    secondary = Color(0xFFC6D88E),
+    onSecondary = Color(0xFF1E2A00),
+    secondaryContainer = Color(0xFF3A4A12),
+    onSecondaryContainer = Color(0xFFE4F7A0),
+    tertiary = Color(0xFFFFAB76),
+    onTertiary = Color(0xFF3A1500),
+    tertiaryContainer = Color(0xFF4A2410),
+    onTertiaryContainer = Color(0xFFFFE1CC),
+    background = Color(0xFF0E0E0F),
+    onBackground = Color(0xFFF2F2EE),
+    surface = Color(0xFF18181A),
+    onSurface = Color(0xFFF2F2EE),
+    surfaceVariant = Color(0xFF242427),
+    onSurfaceVariant = Color(0xFFA8A8A2),
+    surfaceContainerLowest = Color(0xFF0A0A0B),
+    surfaceContainerLow = Color(0xFF141416),
+    surfaceContainer = Color(0xFF1C1C1F),
+    surfaceContainerHigh = Color(0xFF242427),
+    surfaceContainerHighest = Color(0xFF2E2E32),
+    surfaceBright = Color(0xFF2E2E32),
+    surfaceDim = Color(0xFF0E0E0F),
+    outline = Color(0xFF8D8D88),
+    outlineVariant = Color(0xFF2E2E32),
     error = Color(0xFFF2B8B5),
     onError = Color(0xFF601410),
     errorContainer = Color(0xFF8C1D18),
     onErrorContainer = Color(0xFFF9DEDC),
-    inverseSurface = Color(0xFFE2E3DC),
-    inverseOnSurface = Color(0xFF2F312D),
-    inversePrimary = Color(0xFF00626C),
+    inverseSurface = Color(0xFFF2F2EE),
+    inverseOnSurface = Color(0xFF18181A),
+    inversePrimary = Color(0xFF141414),
     scrim = Color(0xFF000000),
 )
 
 /**
- * A signboard paint: the field, the lettering, the lettering's shade, and the accent
- * used for lorry-art trim (teeth, rosettes, fringe). The accent never carries text.
+ * A card colour scheme: the card, its text ink, a quieter ink for secondary lines, and the
+ * accent used for buttons on the card.
  */
 @Immutable
 data class Paint(val board: Color, val ink: Color, val shade: Color, val accent: Color)
@@ -114,62 +118,74 @@ data class XpenseColors(
     val owing: Color,
     val paints: Map<PaintName, Paint>,
     val isDark: Boolean,
-    /** The title bar on every screen: black with marigold lettering, apart from any board. */
+    /** Top bars sit on the screen ground. */
     val bar: Paint,
+    /** Home's balance card: black with white text, lime in dark theme. */
+    val hero: Paint,
 ) {
-    val home: Paint get() = paints.getValue(PaintName.MARIGOLD)
+    val home: Paint get() = hero
     fun paint(name: PaintName) = paints.getValue(name)
 }
 
+private fun tint(card: Long, ink: Long) = Paint(Color(card), Color(ink), Color(ink).copy(alpha = 0.72f), Color(ink))
+
 private val LightXpense = XpenseColors(
-    owed = Color(0xFF1E6B30),
-    owing = Color(0xFF8A4A00),
+    owed = Color(0xFF157F4A),
+    owing = Color(0xFFA84B12),
     paints = mapOf(
-        PaintName.MARIGOLD to Paint(Color(0xFFF6C445), Color(0xFF1B1600), Color(0xFF00626C), Color(0xFF1B1600)),
-        PaintName.PEACOCK to Paint(Color(0xFF00626C), Color(0xFFFFFFFF), Color(0xFF00282C), Color(0xFFF6C445)),
-        PaintName.RANI to Paint(Color(0xFFB8195A), Color(0xFFFFFFFF), Color(0xFF47001F), Color(0xFFF6C445)),
-        PaintName.LEAF to Paint(Color(0xFF2D7432), Color(0xFFFFFFFF), Color(0xFF0B2C0E), Color(0xFFF6C445)),
-        PaintName.SKY to Paint(Color(0xFF86C8EA), Color(0xFF04202D), Color(0xFF1D4E89), Color(0xFFF6C445)),
-        PaintName.BRICK to Paint(Color(0xFFA2432B), Color(0xFFFFFFFF), Color(0xFF3A130A), Color(0xFFF6C445)),
+        PaintName.MARIGOLD to tint(0xFFFBEAC0, 0xFF4A3300),
+        PaintName.PEACOCK to tint(0xFFD8ECEA, 0xFF0B3B38),
+        PaintName.RANI to tint(0xFFF6DDE7, 0xFF5A1030),
+        PaintName.LEAF to tint(0xFFDDEEDB, 0xFF163D19),
+        PaintName.SKY to tint(0xFFDCE9F7, 0xFF0F2E4F),
+        PaintName.BRICK to tint(0xFFF7E0D6, 0xFF4F1C0D),
     ),
     isDark = false,
-    bar = Paint(Color(0xFF1B1A15), Color(0xFFF6C445), Color(0xFF000000), Color(0xFFF6C445)),
+    bar = Paint(Color(0xFFF4F3EF), Color(0xFF141414), Color(0xFF62625D), Color(0xFF141414)),
+    hero = Paint(Color(0xFF151515), Color(0xFFFFFFFF), Color(0xFFFFFFFF).copy(alpha = 0.66f), Color(0xFFD7F36B)),
 )
 
 private val DarkXpense = XpenseColors(
-    owed = Color(0xFF8FD694),
-    owing = Color(0xFFF2B46E),
+    owed = Color(0xFF7BDCA2),
+    owing = Color(0xFFFFAB76),
     paints = mapOf(
-        PaintName.MARIGOLD to Paint(Color(0xFF3A2E00), Color(0xFFFFD86B), Color(0xFF000000), Color(0xFFFFD86B)),
-        PaintName.PEACOCK to Paint(Color(0xFF00393F), Color(0xFFA6EEF6), Color(0xFF000000), Color(0xFFFFD86B)),
-        PaintName.RANI to Paint(Color(0xFF57092B), Color(0xFFFFB2CD), Color(0xFF000000), Color(0xFFFFD86B)),
-        PaintName.LEAF to Paint(Color(0xFF103B15), Color(0xFFA9E5A5), Color(0xFF000000), Color(0xFFFFD86B)),
-        PaintName.SKY to Paint(Color(0xFF0D3550), Color(0xFFBEE6FF), Color(0xFF000000), Color(0xFFFFD86B)),
-        PaintName.BRICK to Paint(Color(0xFF4D1A0E), Color(0xFFFFB59E), Color(0xFF000000), Color(0xFFFFD86B)),
+        PaintName.MARIGOLD to tint(0xFF3A2C0A, 0xFFFFE19A),
+        PaintName.PEACOCK to tint(0xFF12302E, 0xFFB8EAE4),
+        PaintName.RANI to tint(0xFF3A1424, 0xFFFFC2D9),
+        PaintName.LEAF to tint(0xFF17301A, 0xFFBFE8BC),
+        PaintName.SKY to tint(0xFF142638, 0xFFC4DEFF),
+        PaintName.BRICK to tint(0xFF3A1D13, 0xFFFFC9B3),
     ),
     isDark = true,
-    bar = Paint(Color(0xFF26231B), Color(0xFFFFD86B), Color(0xFF000000), Color(0xFFFFD86B)),
+    bar = Paint(Color(0xFF0E0E0F), Color(0xFFF2F2EE), Color(0xFFA8A8A2), Color(0xFFF2F2EE)),
+    hero = Paint(Color(0xFFD7F36B), Color(0xFF111111), Color(0xFF111111).copy(alpha = 0.66f), Color(0xFF111111)),
 )
 
-/** Each group's paint is fixed by its id, so it never changes between devices. */
+/** Each group's tint is fixed by its id, so it never changes between devices. */
 fun paintNameFor(groupId: String): PaintName {
-    val choices = PaintName.entries.filter { it != PaintName.MARIGOLD }
     var h = 0
     groupId.forEach { h = 31 * h + it.code }
-    return choices[Math.floorMod(h, choices.size)]
+    return PaintName.entries[Math.floorMod(h, PaintName.entries.size)]
 }
 
 val LocalXpenseColors = staticCompositionLocalOf { LightXpense }
 
 // ------------------------------------------------------------------ type
 
-val BoardFont = FontFamily(
-    Font(R.font.board_medium, FontWeight.Medium),
-    Font(R.font.board_semibold, FontWeight.SemiBold),
+/** Bricolage Grotesque (OFL): amounts and headings. */
+val DisplayFont = FontFamily(
+    Font(R.font.display_semibold, FontWeight.SemiBold),
+    Font(R.font.display_bold, FontWeight.Bold),
+    Font(R.font.display_extrabold, FontWeight.ExtraBold),
 )
 
-/** Rozha One (Indian Type Foundry, OFL), cut to Latin. Used only for the app's name. */
-val WordmarkFont = FontFamily(Font(R.font.wordmark_regular, FontWeight.Normal))
+/** Figtree (OFL): everything else. */
+val TextFont = FontFamily(
+    Font(R.font.text_regular, FontWeight.Normal),
+    Font(R.font.text_medium, FontWeight.Medium),
+    Font(R.font.text_semibold, FontWeight.SemiBold),
+    Font(R.font.text_bold, FontWeight.Bold),
+)
 
 private const val TABULAR = "tnum"
 
@@ -185,34 +201,43 @@ data class XpenseType(
 )
 
 private val Type = XpenseType(
-    boardFigure = TextStyle(fontFamily = BoardFont, fontWeight = FontWeight.SemiBold, fontSize = 64.sp, lineHeight = 60.sp),
-    boardFigureSmall = TextStyle(fontFamily = BoardFont, fontWeight = FontWeight.SemiBold, fontSize = 44.sp, lineHeight = 42.sp),
-    boardTitle = TextStyle(fontFamily = BoardFont, fontWeight = FontWeight.Medium, fontSize = 30.sp, lineHeight = 30.sp),
-    amountRow = TextStyle(fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = TABULAR),
-    amountEntry = TextStyle(fontWeight = FontWeight.Medium, fontSize = 40.sp, lineHeight = 48.sp, fontFeatureSettings = TABULAR),
-    wordmark = TextStyle(fontFamily = WordmarkFont, fontSize = 28.sp, lineHeight = 34.sp),
-    plaque = TextStyle(fontFamily = BoardFont, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 26.sp, letterSpacing = 0.5.sp),
+    boardFigure = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 52.sp, lineHeight = 56.sp, letterSpacing = (-1.5).sp),
+    boardFigureSmall = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp, letterSpacing = (-1).sp),
+    boardTitle = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 28.sp, letterSpacing = (-0.5).sp),
+    amountRow = TextStyle(fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = TABULAR),
+    amountEntry = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.SemiBold, fontSize = 44.sp, lineHeight = 52.sp, letterSpacing = (-1).sp, fontFeatureSettings = TABULAR),
+    wordmark = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.5).sp),
+    plaque = TextStyle(fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
 )
 
 val LocalXpenseType = staticCompositionLocalOf { Type }
 
 private val Base = Typography()
+private fun TextStyle.text(weight: FontWeight = FontWeight.Normal) = copy(fontFamily = TextFont, fontWeight = weight, letterSpacing = 0.sp)
 private val AppTypography = Typography(
-    headlineSmall = Base.headlineSmall.copy(fontWeight = FontWeight.Medium),
-    titleLarge = Base.titleLarge.copy(fontWeight = FontWeight.Medium),
-    titleMedium = Base.titleMedium.copy(fontWeight = FontWeight.Medium, letterSpacing = 0.sp),
-    bodyLarge = Base.bodyLarge.copy(letterSpacing = 0.sp),
-    bodyMedium = Base.bodyMedium.copy(letterSpacing = 0.sp),
-    labelLarge = Base.labelLarge,
-    labelMedium = Base.labelMedium,
+    displayLarge = Base.displayLarge.copy(fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold),
+    displayMedium = Base.displayMedium.copy(fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold),
+    displaySmall = Base.displaySmall.copy(fontFamily = DisplayFont, fontWeight = FontWeight.Bold),
+    headlineLarge = Base.headlineLarge.copy(fontFamily = DisplayFont, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
+    headlineMedium = Base.headlineMedium.copy(fontFamily = DisplayFont, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
+    headlineSmall = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.5).sp),
+    titleLarge = TextStyle(fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.3).sp),
+    titleMedium = Base.titleMedium.text(FontWeight.SemiBold),
+    titleSmall = Base.titleSmall.text(FontWeight.SemiBold),
+    bodyLarge = Base.bodyLarge.text(),
+    bodyMedium = Base.bodyMedium.text(),
+    bodySmall = Base.bodySmall.text(),
+    labelLarge = Base.labelLarge.text(FontWeight.SemiBold).copy(letterSpacing = 0.1.sp),
+    labelMedium = Base.labelMedium.text(FontWeight.Medium).copy(letterSpacing = 0.1.sp),
+    labelSmall = Base.labelSmall.text(FontWeight.Medium).copy(letterSpacing = 0.1.sp),
 )
 
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(16.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 // ------------------------------------------------------------------ motion
@@ -238,8 +263,8 @@ fun XpenseTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable ()
     ) {
         val scheme = if (dark) DarkScheme else LightScheme
         MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes) {
-            // Screens sit on a transparent Scaffold over the patterned ground, and Material falls
-            // back to the inherited content colour there. Without this it is black in dark theme.
+            // Screens sit on a transparent Scaffold over the ground, and Material falls back to
+            // the inherited content colour there. Without this it is black in dark theme.
             CompositionLocalProvider(LocalContentColor provides scheme.onBackground, content = content)
         }
     }

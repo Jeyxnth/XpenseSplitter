@@ -2,181 +2,143 @@
 
 ## Idea
 
-Indian shop signboards: a flat field of enamel paint, the shop's name lettered in heavy condensed capitals with a solid painted shade, a thin pinstripe set in from the edge. You read them from across the street.
+A pocket ledger for people who share money with friends. It opens on one answer, where you stand, set in large type on a black card. Below that are the people behind the number and what changed lately. Everything else is one tap away in the bottom navigation.
 
-In this app the board carries one thing: where you stand. "You're owed ₹1,240.50" is painted on the board at the top of Home and of each group, big enough to read at arm's length while standing in a moving bus. Everything below the board is plain working Material: rows on a limewash ground, standard buttons, tabs, sheets and snackbars. The signboard is the only ornament, and it only ever shows a balance.
+The surfaces are quiet: warm off-white or near-black ground, white or charcoal cards with generous radii, and one lime highlight reserved for your money. The personality comes from type. Amounts and headings are set in Bricolage Grotesque, a grotesk with ink-trap details, at heavy weights and tight tracking. Running text is in Figtree, which reads easily at small sizes. Each group has a soft tint picked from its id, so "Goa trip is the pink one" without anyone choosing.
 
-Each group gets its own paint, the way each shop on a street has its own board. Its colour is picked from six enamels by the group id, so a person learns "Goa trip is the pink one" without being asked to choose.
+Three rules apply on every screen:
 
-Three disciplines carry through every screen:
+- **The figure answers the question.** Wherever an amount answers "how much", it is the largest thing in its area. Amounts in rows and lists use tabular figures so they line up.
+- **Lime means yours.** The highlight marks what belongs to you: your balance card, the selected tab, your share. Nothing decorative uses it.
+- **Totals land exactly.** A split that has to add up shows its running remainder ("₹120 left to assign") until it reads "Adds up".
 
-- **The figure answers the question.** Wherever an amount answers "how much", it is the largest thing in its area and uses tabular figures.
-- **One ink means yours.** The board paint marks only what belongs to you: your balance, your share, your row. Nothing else borrows it.
-- **Totals land exactly.** Any list that has to add up shows its running remainder, right-aligned against the margin ("₹120 left to assign"), until it reads "Adds up".
-
-What it refuses: a white fintech card with a green or red number under a purple bar; gradient washes; glass; emoji as icons; cards inside cards; rounded boxes around everything.
+Never used: purple, gradients, glass, emoji as icons, cards inside cards, red for money owed.
 
 ## Colour
 
-Strategy: full palette. A limewash ground and neutral rows carry the work. Six enamel paints carry the boards and group chips. Two state inks carry owed and owing, and they are always paired with words and a sign.
+Owing is shown in warm amber, never in the error colour.
 
 ### Light
 
-| Role | Hex | Use |
+| Role | Value | Used for |
 |---|---|---|
-| background | `#F2F3EE` | Limewash ground |
-| surface | `#FAFBF7` | Sheets, dialogs, top bar off-board |
-| surfaceContainerLow | `#EEF0E9` | Text fields, segmented controls |
-| surfaceContainer | `#E8EBE3` | Selected row, chips |
-| surfaceContainerHigh | `#E1E4DC` | Menus |
-| onSurface | `#1A1C18` | Primary text |
-| onSurfaceVariant | `#454A42` | Secondary text |
-| outline | `#737970` | Field borders |
-| outlineVariant | `#C5C9BF` | Dividers |
-| primary | `#00626C` | Peacock enamel: FAB, primary buttons, selection |
-| onPrimary | `#FFFFFF` | |
-| primaryContainer | `#B5ECF2` | Tonal buttons, selected chips |
-| onPrimaryContainer | `#00262A` | |
-| secondaryContainer | `#FFE08A` | Highlights of "yours" off-board |
-| onSecondaryContainer | `#261A00` | |
-| error | `#B3261E` | Form errors only, never balances |
-| owed ink | `#1E6B30` | "you're owed", "you lent" |
-| owing ink | `#8A4A00` | "you owe", "you borrowed" |
+| background | #F4F3EF | screen ground |
+| surface / surfaceContainerLowest | #FFFFFF | cards, fields, sheets |
+| surfaceContainerLow / Container / High / Highest | #FAF9F6 / #EFEEE9 / #E8E7E1 / #E1E0DA | skeletons, pressed rows, offline bar |
+| onSurface | #141414 | text |
+| onSurfaceVariant | #62625D | secondary text, icons |
+| outlineVariant | #E3E2DC | dividers, card hairlines |
+| primary / onPrimary | #141414 / #FFFFFF | main buttons, links |
+| secondaryContainer / onSecondaryContainer | #E4F7A0 / #1E2A00 | selected chips, segments, nav indicator |
+| hero card | #151515, ink #FFFFFF, highlight #D7F36B | Home balance |
+| owed | #157F4A | "you're owed", "get back" |
+| owing | #A84B12 | "you owe" |
 
 ### Dark
 
-The scene is a dim auto-rickshaw or a dorm at midnight: low light, the phone at minimum brightness. Boards become the night version of their paint, deep enamel with lit lettering, so the brightest thing on screen is still the figure.
-
-| Role | Hex |
+| Role | Value |
 |---|---|
-| background | `#111310` |
-| surface | `#181B16` |
-| surfaceContainerLow | `#1D201B` |
-| surfaceContainer | `#222520` |
-| surfaceContainerHigh | `#2C2F29` |
-| onSurface | `#E2E3DC` |
-| onSurfaceVariant | `#C4C8BD` |
-| outline | `#8E9388` |
-| outlineVariant | `#43483F` |
-| primary | `#82D3DD` |
-| onPrimary | `#00363B` |
-| primaryContainer | `#004F57` |
-| onPrimaryContainer | `#B5ECF2` |
-| secondaryContainer | `#4D3B00` |
-| onSecondaryContainer | `#FFE08A` |
-| error | `#F2B8B5` |
-| owed ink | `#8FD694` |
-| owing ink | `#F2B46E` |
+| background | #0E0E0F |
+| surface | #18181A |
+| surfaceContainerLow / Container / High / Highest | #141416 / #1C1C1F / #242427 / #2E2E32 |
+| onSurface / onSurfaceVariant | #F2F2EE / #A8A8A2 |
+| outlineVariant | #2E2E32 |
+| primary / onPrimary | #D7F36B / #141414 |
+| secondaryContainer / onSecondaryContainer | #3A4A12 / #E4F7A0 |
+| hero card | #D7F36B, ink #111111 |
+| owed / owing | #7BDCA2 / #FFAB76 |
 
-### Enamel paints (boards and group chips)
+### Group and avatar tints
 
-| Paint | Light board / ink / shade | Dark board / ink / shade |
+Six tints, each a card colour with its text ink. Groups get one by id. People pick one for their avatar in Profile.
+
+| Name | Light card / ink | Dark card / ink |
 |---|---|---|
-| Marigold (Home) | `#F6C445` / `#1B1600` / `#00626C` | `#3A2E00` / `#FFD86B` / `#000000` |
-| Peacock | `#00626C` / `#FFFFFF` / `#00282C` | `#00393F` / `#A6EEF6` / `#000000` |
-| Rani | `#B8195A` / `#FFFFFF` / `#47001F` | `#57092B` / `#FFB2CD` / `#000000` |
-| Leaf | `#2D7432` / `#FFFFFF` / `#0B2C0E` | `#103B15` / `#A9E5A5` / `#000000` |
-| Sky | `#86C8EA` / `#04202D` / `#1D4E89` | `#0D3550` / `#BEE6FF` / `#000000` |
-| Brick | `#A2432B` / `#FFFFFF` / `#3A130A` | `#4D1A0E` / `#FFB59E` / `#000000` |
+| Marigold | #FBEAC0 / #4A3300 | #3A2C0A / #FFE19A |
+| Peacock | #D8ECEA / #0B3B38 | #12302E / #B8EAE4 |
+| Rani | #F6DDE7 / #5A1030 | #3A1424 / #FFC2D9 |
+| Leaf | #DDEEDB / #163D19 | #17301A / #BFE8BC |
+| Sky | #DCE9F7 / #0F2E4F | #142638 / #C4DEFF |
+| Brick | #F7E0D6 / #4F1C0D | #3A1D13 / #FFC9B3 |
 
-Every ink passes 4.5:1 on its board; every state ink passes 4.5:1 on background and surface in its theme.
+Every ink on its card passes 7:1. Owed and owing pass 4.5:1 on white and on the dark surface.
 
 ## Type
 
-Two families. **Xpense Board** is Teko (Indian Type Foundry, OFL) with its digits re-spaced to equal widths. It is used only for board figures and board headings. **Roboto**, the system face, is used for everything else, with tabular figures (`tnum`) on every amount.
+| Style | Font | Size / line | Weight | Tracking |
+|---|---|---|---|---|
+| Hero figure | Bricolage Grotesque | 52 / 56 | ExtraBold | −1.5 |
+| Hero figure at 150% text | Bricolage Grotesque | 40 / 44 | ExtraBold | −1 |
+| Screen title (headlineSmall) | Bricolage Grotesque | 26 / 32 | Bold | −0.5 |
+| Card title (boardTitle) | Bricolage Grotesque | 24 / 28 | Bold | −0.5 |
+| Section title (titleLarge) | Bricolage Grotesque | 20 / 26 | Bold | −0.3 |
+| Amount entry | Bricolage Grotesque, tabular | 44 / 52 | SemiBold | −1 |
+| Row title (titleMedium) | Figtree | 16 / 22 | SemiBold | 0 |
+| Body (bodyLarge / bodyMedium) | Figtree | 16 / 24, 14 / 20 | Regular | 0 |
+| Amount in a row | Figtree, tabular | 16 / 24 | SemiBold | 0 |
+| Labels | Figtree | 14 / 20, 12 / 16 | SemiBold, Medium | 0.1 |
 
-| Token | Face | Size / line (sp) | Use |
-|---|---|---|---|
-| boardFigure | Xpense Board SemiBold | 64 / 60 | The balance on a board |
-| boardFigureSmall | Xpense Board SemiBold | 44 / 42 | Board figure at 150%+ font scale, settle-up amount |
-| boardTitle | Xpense Board Medium | 30 / 30 | Group name on its board |
-| headlineSmall | Roboto Medium | 24 / 32 | Screen titles off-board, amount field |
-| titleLarge | Roboto Medium | 20 / 28 | Top bar title |
-| titleMedium | Roboto Medium | 16 / 24 | Row titles |
-| bodyLarge | Roboto | 16 / 24 | Body, the board sentence |
-| bodyMedium | Roboto | 14 / 20 | Row secondary lines |
-| labelLarge | Roboto Medium | 14 / 20 | Buttons, tabs |
-| labelMedium | Roboto Medium | 12 / 16 | Date headers, "Not synced" |
-| amountRow | Roboto Medium, tnum | 16 / 24 | Amounts in rows, right-aligned |
-| amountEntry | Roboto Medium, tnum | 40 / 48 | The amount field on Add expense |
-
-Board figures carry a painted shade: the same text drawn again in the shade colour, offset 2dp right and 2dp down, with no blur. It is signwriter's shade on lettering only, never on boxes.
-
-All sizes are sp and follow the system font scale. At 150% and above the board figure steps to `boardFigureSmall` and the board sentence wraps.
+Both fonts are bundled under the SIL Open Font License, and both have the ₹ glyph.
 
 ## Space
 
-4dp grid. Screen margin 16dp. Row padding 12dp vertical, 16dp horizontal; minimum row height 64dp. Gaps: 4 (inside a line pair), 8 (between related lines), 16 (between groups of content), 24 (above a section header, with 8 below it), 32 (board inner padding top and bottom).
-
-Touch targets are at least 48 × 48dp with 8dp between them.
+4dp grid. Screen margins are 20dp. Cards have 20dp inner padding, sections are 28dp apart, and rows inside a card are 64dp minimum with 16dp side padding. Touch targets are at least 48dp.
 
 ## Shape
 
-| Token | Radius | Use |
-|---|---|---|
-| extraSmall | 4dp | Chips, "Not synced" mark |
-| small | 6dp | Buttons, text fields, paint chips |
-| medium | 8dp | Menus, snackbars |
-| large | 16dp | Bottom sheets (top corners), dialogs |
-| full | 50% | FAB is the only round-ish thing (16dp, Material default) |
-
-Boards are square-cornered and full-bleed, with a pinstripe: a 1.5dp line in the board's ink at 30% opacity, inset 8dp from the board's edges, interrupted by nothing.
-
-Rows sit directly on the ground, separated by 1dp `outlineVariant` dividers inset 72dp (aligned to text, past the chip). No card containers.
+| Element | Radius |
+|---|---|
+| Hero and group cards | 28dp |
+| List cards, sheets | 24dp |
+| Fields | 16dp |
+| Buttons, chips, segments, nav indicator | full pill |
+| Avatars | circle |
+| Group tiles | 14dp |
 
 ## Elevation
 
-Flat. Tonal elevation only: top bar level 0 on the board, level 2 when content scrolls under it off-board; sheets and dialogs level 1; FAB level 3 with Material's shadow. No decorative shadows.
+Flat: no shadows on cards. Cards separate from the ground by colour alone. The bottom bar sits on surface with a 1dp outlineVariant top hairline.
 
 ## Motion
 
 Quick, interruptible, and only where it explains a change.
 
-- **Screen changes:** Material shared axis X: the new screen slides 30dp in over 300ms (emphasised decelerate) and fades in after a 90ms wait while the old one fades out in 90ms and slides 30dp the other way over 250ms (emphasised accelerate). Back runs it mirrored, and predictive back scrubs it with the gesture.
-- **Board figure change:** when a balance changes while visible, the old figure slides 8dp up and fades as the new one comes in from 8dp below; 180ms, standard easing. On first appearance there is no animation.
-- **Repeated actions get none:** saving an expense, toggling people in a split, switching tabs (cross-fade 90ms only), opening a row.
-- **Press feedback:** the painted plaque buttons (New group, Add expense, Share invite) press 3dp down into their hard shadow in 60ms and lift back in 140ms; everything else uses the Material ripple.
-- **Rows that leave or return** (an expense deleted or restored with Undo, a payment confirmed): the row fades over 150ms while its neighbours slide to close or open the gap on a medium-low spring.
-- **Sheets:** Material bottom-sheet springs, never custom bounces.
-- **Haptics:** `Confirm` when an expense is saved, a payment is recorded or a payment is confirmed as received; `Reject` when Save is pressed with an error. Nothing on scroll or selection.
-- **Reduced motion:** when the system animator scale is 0 or "Remove animations" is on, every transition becomes an instant cut or a ≤100ms cross-fade; the board figure swaps without sliding.
+- **Screen changes:** shared axis X. The new screen slides 30dp in over 300ms (emphasised decelerate) and fades in after a 90ms wait. The old one fades out in 90ms and slides 30dp the other way over 250ms (emphasised accelerate). Back mirrors it, and predictive back scrubs it with the gesture.
+- **Tab changes:** a 150ms cross-fade.
+- **Balance changes:** when a balance changes on screen, the old figure slides 8dp up and fades as the new one comes in from 8dp below, over 180ms. There is no animation on first appearance.
+- **Press feedback:** main pill buttons scale to 0.96 in 80ms and back in 160ms. Everything else uses the ripple.
+- **Rows that leave or return:** the row fades over 150ms while its neighbours close or open the gap on a medium-low spring.
+- **Haptics:** `Confirm` when an expense is saved, or a payment is recorded or confirmed; `Reject` when Save is pressed with an error.
+- **Reduced motion:** every transition becomes a cut or a fade of 100ms or less.
+
+## Navigation
+
+A bottom bar with three destinations: **Home**, **Groups** and **Activity**. Profile opens from your avatar at the top of Home. Group, expense, settle-up, invite and settings screens open over the tabs without the bar. Back from Groups or Activity returns to Home, and Back from Home leaves the app.
 
 ## Components
 
-**Board.** Full-width paint field under the status bar, pinstripe inset. Holds, in order: a one-line label in board ink at 80% ("Across 3 groups", "Goa trip · 4 people"), the balance sentence in bodyLarge ("You're owed"), the figure with shade, and an optional action (tonal button in board ink, "Settle up"). TalkBack reads it as one node: "You're owed 1,240 rupees 50 paise across 3 groups."
+**Hero card.** A 28dp card holding the balance. Home's is black with white text (lime in dark theme). A group's uses the group tint. It holds, in order: a context line ("Across 3 groups"), the sentence ("You're owed"), the figure, and up to two pill actions. TalkBack reads it as one sentence: "You're owed 1,240 rupees 50 paise across 3 groups."
 
-**Balance words.** Every amount that is a balance comes with its words and sign: "you're owed ₹600", "you owe ₹300", "settled". Owing never uses the error colour, an icon of alarm, or exclamation marks.
+**Pill button.** Height 56dp, full radius, Figtree SemiBold 16, icon 20dp. The main one is primary (black, or lime in dark theme). On the hero card it uses the card's ink colours inverted.
 
-**Paint chip.** 40dp square, small radius, in the group's paint with the group's first letter in Xpense Board, ink colour. Decorative to TalkBack (the row label carries the name).
+**List card.** A white rounded card holding rows, with hairline dividers inset 72dp. Sections on Home (People, Recent) and settings lists use it.
 
-**Group row.** Paint chip · name (titleMedium) over "4 people" (bodyMedium) · right-aligned balance words in state ink, amount in amountRow. Wraps the balance under the name at large font scale.
+**Person row.** Avatar 40dp, then the name over "in Goa trip, Pune flat", then the balance words on the right. Tapping it opens the person sheet.
 
-**Expense row.** Category icon (Material Symbols outlined, 24dp, onSurfaceVariant) · title over "Asha paid ₹900" · right: your effect in state ink, with "not involved" in onSurfaceVariant. Pending rows add the Not synced mark under the amount.
+**Person sheet.** A bottom sheet with the person's net balance and their balance in each group, each with Settle up. When they owe you, it also has **Remind on WhatsApp**.
 
-**Payment line.** "Rahul → Asha" with the amount at the end of the same line; always from on the left, to on the right, one arrow glyph from Material Symbols. Lines involving you lead and use the primary ink for your name.
+**Activity row.** A 40dp tinted circle with an icon (receipt for expenses, pencil for edits, trash for deletes, rupee for payments), the sentence "Bob added Wifi" over "Pune flat · 2h ago", and the amount on the right.
 
-**Remainder line.** Pinned under a split editor: "₹120.00 left to assign" (owing ink), "₹40.00 too much" (error), "Adds up" (owed ink, check icon). Always right-aligned.
+**Balance words.** Every balance comes with its words: "you're owed ₹600", "you owe ₹300", "settled". Owing never uses the error colour, an alarming icon or an exclamation mark.
 
-**Date header.** labelMedium, onSurfaceVariant, 24dp above and 8dp below: "Today", "Yesterday", "Mon 21 Dec", "21 Dec 2025".
+**Group tile.** A 44dp rounded square in the group tint with the group's first letter in Bricolage Bold.
 
-**Offline bar.** 32dp strip under the top bar in surfaceContainerHigh: cloud-off icon and "Offline. Changes will sync when you're back." Appears and disappears with a 150ms height change. Never red.
+**Avatar.** A circle in the person's tint with their initial in Figtree Bold, in the tint's ink colour.
 
-**Not synced mark.** labelMedium in onSurfaceVariant with a small sync icon: "Not synced".
+**Repeat tag.** A small repeat icon and "Monthly" or "Weekly", in labelMedium, on rows created by a repeating expense.
 
-**Empty state.** Left-aligned within the content column, no illustration: a titleMedium line, one bodyMedium sentence, then up to two buttons (filled primary, outlined secondary).
+**Offline bar, Not synced mark, Remainder line and Date header** keep their earlier behaviour in the new type and colours.
 
-**Buttons.** Material filled for the one primary action, tonal for board actions, outlined for secondary, text for tertiary. Labels say what they do: "Add expense", "Record ₹300", "Delete group".
+**Empty state.** Centred in its card: a 56dp tinted circle with an outlined icon, a titleMedium line, one sentence, and up to two buttons.
 
-**Feedback.** Snackbars for confirmations and undo; inline text under fields for errors; dialogs only for deleting a group, leaving and removing a member.
-
-## Lorry-art trim (revision 2)
-
-- **Board frame**: a 12dp band in the paint's shade, filled with accent sawtooth teeth, edged by 1.2dp accent rules, with eight-petal rosettes (11.5dp radius) at the corners and a dotted inner trim in ink at 50%. Board content is padded 40dp horizontally and 36dp vertically to clear it.
-- **Fringe**: a 20dp strip under every board, a bar of board paint with chains and drops every 18dp, alternating accent and board paint (ink in dark).
-- **Accent**: each paint carries an accent for trim only, never for text. No pink trim anywhere: marigold boards get black trim, sky boards get marigold, the rest get marigold. Dark: the same pairs, lightened.
-- **Wordmark**: "XpenseSplitter" in Rozha One (Indian Type Foundry, OFL, cut to Latin), 28sp, solid ink with no shadow: Rozha's hairline serifs blur under any offset shade at this size.
-- **Top bar**: the same on every screen: near-black (`#1B1A15` light, `#26231B` dark) with marigold lettering and icons. It never takes a board colour and never uses Material's default blue, so the bar always reads as a separate piece from the board under it.
-- **Plaque lettering**: black letters with a 3dp cream keyline drawn under them, the way a signwriter outlines letters. The keyline hugs the letters with no offset, so nothing looks doubled. The plaque's hard shadow is black.
-- **Plaque buttons**: the main action on each screen (New group, Add expense) is a cut-corner plaque in board paint with an accent pinstripe, shaded 24sp board lettering and a hard shadow 4dp right and down. Pressing pushes the plaque 3dp into its shadow (60ms down, 140ms up, instant with reduced motion). Home uses peacock, Group uses marigold, so the plaque never matches the board above it.
-- **Ground**: a block-print repeat of four-petal flowers, 44dp half-drop, in on-background at 5.5% (light) or 7% (dark). It shows on the open page only: text fields, outlined and disabled buttons and segmented buttons get a solid surface fill so the pattern never appears inside a box.
-- **Avatars**: the person's initial in board lettering on a disc of one of the six paints, with an accent ring. The person picks the colour; there are no patterns and no photo uploads.
+**Feedback.** Snackbars for confirmations and Undo. Inline text under fields for errors. Dialogs only for discarding, deleting, leaving, removing a member, and stopping a repeating expense.

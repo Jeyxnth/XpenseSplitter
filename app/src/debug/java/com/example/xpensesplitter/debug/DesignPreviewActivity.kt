@@ -14,7 +14,9 @@ import com.example.xpensesplitter.ui.group.GroupMapper
 import com.example.xpensesplitter.ui.group.GroupScreen
 import com.example.xpensesplitter.ui.group.GroupScreenState
 import com.example.xpensesplitter.ui.home.HomeContent
-import com.example.xpensesplitter.ui.home.HomeScreen
+import com.example.xpensesplitter.ui.home.MainActions
+import com.example.xpensesplitter.ui.home.MainScreen
+import com.example.xpensesplitter.ui.home.MainTab
 import com.example.xpensesplitter.ui.home.HomeUiState
 import com.example.xpensesplitter.ui.profile.ProfileScreen
 import com.example.xpensesplitter.ui.profile.ProfileUiState
@@ -50,7 +52,7 @@ class DesignPreviewActivity : ComponentActivity() {
                             "home_loading" -> HomeUiState(HomeContent.Loading, 0, offline, "Priya", SampleData.myAvatar)
                             else -> HomeUiState(HomeContent.Ready(groups), groups.sumOf { it.myBalancePaise }, offline, "Priya", SampleData.myAvatar)
                         }
-                        HomeScreen(state, snackbar, {}, {}, {}, {}, {})
+                        MainScreen(state, MainTab.HOME, snackbar, MainActions({}, {}, {}, {}, {}, {}, {}, {}))
                     }
                     "profile" -> {
                         var state by remember {
@@ -98,6 +100,7 @@ class DesignPreviewActivity : ComponentActivity() {
                             onPay = {},
                             onCopyUpi = {},
                             onShowQr = { true },
+                            onRemind = {},
                             onRecordOtherWay = {},
                             onConfirm = { state = state.copy(confirm = null) },
                             onDismissConfirm = { state = state.copy(confirm = null) },

@@ -1,6 +1,7 @@
 package com.example.xpensesplitter.ui.settings
 
 import com.example.xpensesplitter.domain.BalanceCalculator
+import com.example.xpensesplitter.domain.Repeat
 import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.Group
@@ -29,6 +30,17 @@ data class GroupSettingsUi(
     /** Someone else still owes or is owed, so I can't remove them yet. */
     val someoneUnsettled: Boolean,
     val deleting: Boolean,
+)
+
+/** One repeating expense in the group, with Stop. */
+data class RecurringLine(
+    val id: String,
+    val title: String,
+    val amountPaise: Long,
+    val repeat: Repeat,
+    val nextDate: java.time.LocalDate,
+    /** Someone it is split with has left, so no copies are added until it is set up again. */
+    val paused: Boolean,
 )
 
 sealed interface GroupSettingsState {

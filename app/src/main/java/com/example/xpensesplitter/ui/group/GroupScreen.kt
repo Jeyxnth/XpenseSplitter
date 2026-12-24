@@ -77,6 +77,7 @@ import com.example.xpensesplitter.ui.components.EmptyState
 import com.example.xpensesplitter.ui.components.NotSyncedMark
 import com.example.xpensesplitter.ui.components.OfflineBar
 import com.example.xpensesplitter.ui.components.SectionHeader
+import com.example.xpensesplitter.ui.components.DateHeader
 import com.example.xpensesplitter.ui.components.dayLabel
 import com.example.xpensesplitter.ui.components.icon
 import com.example.xpensesplitter.ui.theme.Paint
@@ -180,7 +181,7 @@ fun GroupScreen(
                 PlaqueButton(
                     text = stringResource(R.string.group_add_expense),
                     icon = Icons.Outlined.Add,
-                    paint = Xpense.colors.paint(PaintName.MARIGOLD),
+                    paint = null,
                     onClick = onAddExpense,
                 )
             }
@@ -331,7 +332,7 @@ private fun LazyListScope.expensesTab(
         return
     }
     group.days.forEach { day ->
-        item(key = "d-${day.date}") { SectionHeader(dayLabel(day.date)) }
+        item(key = "d-${day.date}") { DateHeader(dayLabel(day.date)) }
         items(day.rows, key = { it.id }) { row ->
             Box(Modifier.rowMotion(this)) {
                 when (row) {
@@ -396,13 +397,18 @@ private fun ExpenseRowItem(row: LedgerRow.ExpenseRow, onClick: () -> Unit) {
     RowShell(
         spoken = "${row.title}. $paidLine. $effectText" +
             (if (row.edited) ". " + stringResource(R.string.expense_edited) else "") +
+            (if (row.repeating) ". " + stringResource(R.string.repeat_tag) else "") +
             if (row.pending) ". " + stringResource(R.string.not_synced) else "",
         onClick = onClick,
         leading = { Icon(row.category.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         middle = {
             Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                if (row.edited) paidLine + " · " + stringResource(R.string.expense_edited) else paidLine,
+                listOfNotNull(
+                    paidLine,
+                    if (row.repeating) stringResource(R.string.repeat_tag) else null,
+                    if (row.edited) stringResource(R.string.expense_edited) else null,
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

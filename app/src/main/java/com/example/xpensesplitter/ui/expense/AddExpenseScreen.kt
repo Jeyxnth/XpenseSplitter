@@ -1,5 +1,8 @@
 package com.example.xpensesplitter.ui.expense
 
+import com.example.xpensesplitter.domain.Recurrence
+import com.example.xpensesplitter.domain.Repeat
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.NavigationEventInfo
@@ -163,6 +166,10 @@ private fun AddExpenseScreen(vm: AddExpenseViewModel, onClose: () -> Unit) {
                 CategoryRow(vm.form.category, vm::onCategory)
                 Spacer(Modifier.height(8.dp))
                 DateChip(vm.form.date, vm::onDate)
+                if (!vm.isEdit) {
+                    Spacer(Modifier.height(8.dp))
+                    RepeatRow(vm.form.repeat, vm.form.date, vm::onRepeat)
+                }
                 Section(R.string.add_paid_by)
                 PaidBy(vm)
                 Section(R.string.add_split)
@@ -254,6 +261,53 @@ private fun CategoryRow(selected: Category, onSelect: (Category) -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun RepeatRow(selected: Repeat, date: LocalDate, onSelect: (Repeat) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            Repeat.NEVER to R.string.repeat_never,
+            Repeat.WEEKLY to R.string.repeat_weekly,
+            Repeat.MONTHLY to R.string.repeat_monthly,
+        ).forEach { (r, label) ->
+            FilterChip(
+                selected = r == selected,
+                onClick = { onSelect(r) },
+                label = { Text(stringResource(label)) },
+                leadingIcon = if (r == Repeat.NEVER) null else {
+                    { Icon(Icons.Outlined.Repeat, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                },
+                modifier = Modifier.heightIn(min = 48.dp),
+            )
+        }
+    }
+    if (selected != Repeat.NEVER) {
+        Text(
+            repeatHelp(selected, date),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun repeatHelp(r: Repeat, date: LocalDate): String {
+    val next = Recurrence.after(date, r, date.dayOfMonth)
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    return when (r) {
+        Repeat.WEEKLY -> stringResource(R.string.repeat_weekly_help, date.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, locale), dayLabel(next))
+        else -> stringResource(R.string.repeat_monthly_help, ordinalDay(date.dayOfMonth), dayLabel(next))
+    }
+}
+
+private fun ordinalDay(d: Int): String = d.toString() + when {
+    d in 11..13 -> "th"
+    d % 10 == 1 -> "st"
+    d % 10 == 2 -> "nd"
+    d % 10 == 3 -> "rd"
+    else -> "th"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

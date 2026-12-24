@@ -93,3 +93,39 @@
 - Why: percent and shares were hard to understand; equal covers most bills and amounts covers the rest.
 - Rejected: keeping percent and shares in the form.
 - Rests on: ExpenseForm.kt. Expenses already saved as PERCENT or SHARES still load and count, and open as amounts when edited; firestore.rules still accepts those types, so no rules deploy is needed.
+
+## 2026-12-24 · The app drops the lorry-art look for a modern pocket-ledger look
+- Decided by: the designer ("ignore the lorry perspective, the app feels too basic")
+- Why: the painted boards, trims and plaques read as decoration on a plain list; a flat black home card with lime for "yours", Bricolage Grotesque display type and white list cards on a warm grey ground make the amounts the loudest thing on screen.
+- Rejected: refining the lorry art (the designer asked to move away from it).
+- Rests on: DESIGN.md, Theme.kt, Surfaces.kt.
+
+## 2026-12-24 · Home has three tabs: Home, Groups, Activity
+- Decided by: Claude (default)
+- Why: People and Recent made Home long enough that the group list needed its own place, and the activity feed covers every group, so it belongs beside them rather than inside one group.
+- Rejected: one long Home (groups pushed below the fold); a navigation drawer (two taps, hidden).
+- Rests on: HomeScreen.kt MainScreen.
+
+## 2026-12-24 · People balances are the sum of each group's suggested payments
+- Decided by: Claude (default)
+- Why: the number on a person must match what Settle up asks for in each group; netting raw balances across groups would show amounts no single group can settle.
+- Rejected: netting everyone's balances across groups into one plan (payments that cross groups can't be recorded).
+- Rests on: Overview.kt PeopleBalances, OverviewTest.
+
+## 2026-12-24 · Reminders go through WhatsApp's share screen, never sent by the app
+- Decided by: Claude (default)
+- Why: the person picks the chat and presses send, so nothing goes out on their behalf; no phone numbers are stored. The text is friendly and includes the sender's UPI ID so the friend can pay at once.
+- Rejected: a wa.me link to a phone number (the app has no numbers); push notifications (needs a server).
+- Rests on: Remind.kt, Overview.kt Reminders.
+
+## 2026-12-24 · Repeating expenses are added by members' apps, not a server
+- Decided by: Claude (default)
+- Why: the app has no server code; any member's app adds due copies in a transaction with ids fixed by date, so two phones can't add the same copy, and the rules only let the next date move forward.
+- Rejected: Cloud Functions on a schedule (needs the Blaze plan and a deploy); adding copies only on the creator's phone (nothing is added if they stop opening the app).
+- Rests on: Recurrence.kt, FirestoreExpenseRepository.addDueCopies, RecurringRunner, firestore.rules (recurring), rules tests.
+
+## 2026-12-24 · The launcher icon is a lime rupee coin on near-black
+- Decided by: Claude (default)
+- Why: it matches the home card's colours and the display font, and stays legible at 32px.
+- Rejected: the peacock and marigold coin with dotted trim (lorry-art look, replaced).
+- Rests on: tools/make_launcher_icon.py.

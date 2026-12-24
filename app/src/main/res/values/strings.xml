@@ -38,7 +38,6 @@
     <string name="home_new_group">New group</string>
     <string name="home_join">Join with a code</string>
     <string name="home_board_no_groups">Nothing shared yet</string>
-    <string name="home_join_short">Join</string>
     <string name="home_error_body">Check your connection, then try again.</string>
     <string name="home_profile">Profile</string>
     <string name="home_loading">Loading your groups</string>
@@ -46,7 +45,6 @@
     <string name="home_empty_body">Make a group for a trip, a flat or a dinner, then share its code.</string>
     <string name="home_error">Couldn\'t load your groups.</string>
     <string name="try_again">Try again</string>
-    <string name="home_groups_header">Your groups</string>
 
     <!-- Group -->
     <string name="group_settle_up">Settle up</string>
@@ -363,4 +361,52 @@
         <item quantity="one">At least %1$d character</item>
         <item quantity="other">At least %1$d characters</item>
     </plurals>
+    <!-- Main tabs, People and Activity -->
+    <string name="tab_home">Home</string>
+    <string name="tab_groups">Groups</string>
+    <string name="tab_activity">Activity</string>
+    <string name="home_greeting">Hi, %1$s</string>
+    <string name="home_greeting_plain">Hi there</string>
+    <string name="hero_owe_part">You owe %1$s</string>
+    <string name="hero_owed_part">Owed to you %1$s</string>
+    <string name="home_people">People</string>
+    <string name="home_people_empty_title">All square with everyone</string>
+    <string name="home_people_empty_body">When you owe someone or they owe you, they show up here.</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_see_all">See all activity</string>
+    <string name="person_in">in %1$s</string>
+    <string name="activity_empty_title">Nothing yet</string>
+    <string name="activity_empty_body">Expenses and payments from all your groups show up here.</string>
+    <string name="feed_added">%1$s added %2$s</string>
+    <string name="feed_edited">%1$s edited %2$s</string>
+    <string name="feed_deleted">%1$s deleted %2$s</string>
+    <string name="feed_paid">%1$s paid %2$s</string>
+    <string name="feed_paid_waiting">%1$s says they paid %2$s</string>
+    <string name="feed_paid_declined">%1$s\'s payment to %2$s wasn\'t received</string>
+    <string name="feed_you_lower">you</string>
+    <string name="feed_waiting">waiting to be confirmed</string>
+    <string name="time_just_now">just now</string>
+    <string name="time_minutes">%1$dm ago</string>
+    <string name="time_hours">%1$dh ago</string>
+    <string name="person_owes_you">%1$s owes you</string>
+    <string name="person_you_owe">You owe %1$s</string>
+    <string name="person_by_group">By group</string>
+    <string name="person_settle">Settle up</string>
+    <string name="remind_whatsapp">Remind on WhatsApp</string>
+    <string name="remind_chooser">Send a reminder</string>
+    <!-- Repeating expenses -->
+    <string name="repeat_never">Doesn\'t repeat</string>
+    <string name="repeat_weekly">Every week</string>
+    <string name="repeat_monthly">Every month</string>
+    <string name="repeat_weekly_help">Added again every %1$s. Next: %2$s.</string>
+    <string name="repeat_monthly_help">Added again on the %1$s of each month. Next: %2$s.</string>
+    <string name="repeat_tag_weekly">Repeats weekly</string>
+    <string name="repeat_tag_monthly">Repeats monthly</string>
+    <string name="repeat_tag">Repeating</string>
+    <string name="settings_repeating">Repeating expenses</string>
+    <string name="settings_repeating_line">%1$s · %2$s · next %3$s</string>
+    <string name="settings_repeating_stop">Stop</string>
+    <string name="settings_repeating_paused">Paused: someone in it has left the group</string>
+    <string name="settings_stop_title">Stop repeating %1$s?</string>
+    <string name="settings_stop_body">No more copies will be added. The ones already added stay.</string>
 </resources>

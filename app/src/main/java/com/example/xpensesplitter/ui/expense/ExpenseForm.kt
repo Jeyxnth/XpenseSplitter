@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.ui.expense
 
+import com.example.xpensesplitter.domain.Repeat
 import com.example.xpensesplitter.domain.Money
 import com.example.xpensesplitter.domain.SplitCalculator
 import com.example.xpensesplitter.domain.SplitError
@@ -27,6 +28,8 @@ data class ExpenseForm(
     val category: Category = Category.GENERAL,
     val date: LocalDate = LocalDate.now(),
     val note: String = "",
+    /** New expenses only: add it again every week or month from [date]. */
+    val repeat: Repeat = Repeat.NEVER,
 )
 
 enum class FormProblem { AMOUNT_MISSING, AMOUNT_TOO_LARGE, TITLE_MISSING, NOBODY_SHARES, SPLIT_OFF, PAYERS_OFF, VALUE_INVALID }

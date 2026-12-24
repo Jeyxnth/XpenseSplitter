@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.ui.expense
 
+import com.example.xpensesplitter.domain.Repeat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -129,6 +130,7 @@ class AddExpenseViewModel @AssistedInject constructor(
     fun onNote(t: String) = edit { it.copy(note = t.take(500)) }
     fun onCategory(c: Category) = edit { it.copy(category = c) }
     fun onDate(d: LocalDate) = edit { it.copy(date = d) }
+    fun onRepeat(r: Repeat) = edit { it.copy(repeat = r) }
     fun onSinglePayer(uid: String) = edit { it.copy(singlePayer = uid, payerAmounts = null) }
 
     /** Switch to several payers, starting with the current payer holding the whole amount. */
@@ -158,7 +160,7 @@ class AddExpenseViewModel @AssistedInject constructor(
                 when {
                     old == null -> {
                         // Saved locally at once and synced later.
-                        expenses.addExpense(groupId, me, r.draft)
+                        expenses.addExpense(groupId, me, r.draft, form.repeat)
                         _events.trySend(AddExpenseEvent.Saved(r.draft.title, edited = false))
                     }
                     ExpenseFormLogic.sameAs(r.draft, old) -> _events.trySend(AddExpenseEvent.Unchanged)

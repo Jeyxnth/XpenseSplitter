@@ -606,3 +606,86 @@ describe('deleting a group in batches', () => {
     await assertFails(b.commit());
   });
 });
+
+// ---------------------------------------------------------------- repeating expenses
+
+function ruleData(createdBy, overrides = {}) {
+  const { date, ...rest } = expenseData(createdBy);
+  return {
+    ...rest,
+    repeat: 'MONTHLY',
+    anchorDay: 1,
+    nextDate: Timestamp.fromDate(new Date('2027-01-01T00:00:00Z')),
+    ...overrides,
+  };
+}
+
+describe('repeating expenses', () => {
+  const rule = (uid, id = 'r1') => doc(db(uid), 'groups', GID, 'recurring', id);
+  const exp = (uid, id) => doc(db(uid), 'groups', GID, 'expenses', id);
+  const seedRule = (data = {}) => env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), 'groups', GID, 'recurring', 'r1'), {
+      ...ruleData('alice'), createdAt: Timestamp.now(), updatedAt: Timestamp.now(), ...data,
+    }));
+
+  test('a member sets one up in the same batch as the first expense', async () => {
+    const fs = db('bob');
+    const b = writeBatch(fs);
+    b.set(doc(fs, 'groups', GID, 'expenses', 'first'), expenseData('bob', { recurringId: 'r1' }));
+    b.set(doc(fs, 'groups', GID, 'recurring', 'r1'), ruleData('bob'));
+    await assertSucceeds(b.commit());
+  });
+
+  test('an expense cannot name a repeat that does not exist', async () => {
+    await assertFails(setDoc(exp('bob', 'stray'), expenseData('bob', { recurringId: 'nope' })));
+  });
+
+  test('members can read them, others cannot', async () => {
+    await seedRule();
+    await assertSucceeds(getDocs(collection(db('bob'), 'groups', GID, 'recurring')));
+    await assertFails(getDocs(collection(db('carol'), 'groups', GID, 'recurring')));
+  });
+
+  test('a non-member cannot set one up, and createdBy must be the caller', async () => {
+    await assertFails(setDoc(rule('carol'), ruleData('carol', { paidBy: { alice: 90000 } })));
+    await assertFails(setDoc(rule('bob'), ruleData('alice')));
+  });
+
+  test('the fields are validated', async () => {
+    await assertFails(setDoc(rule('bob'), ruleData('bob', { repeat: 'DAILY' })));
+    await assertFails(setDoc(rule('bob'), ruleData('bob', { anchorDay: 32 })));
+    await assertFails(setDoc(rule('bob'), ruleData('bob', { amountPaise: 0 })));
+    await assertFails(setDoc(rule('bob'), ruleData('bob', { shares: { alice: 45000, carol: 45000 } })));
+    await assertFails(setDoc(rule('bob'), ruleData('bob', { extra: true })));
+  });
+
+  test('any member can add a due copy and move the date forward', async () => {
+    await seedRule();
+    const fs = db('bob');
+    const b = writeBatch(fs);
+    b.set(doc(fs, 'groups', GID, 'expenses', 'r1_20270101'), expenseData('bob', { recurringId: 'r1', date: Timestamp.fromDate(new Date('2027-01-01T00:00:00Z')) }));
+    b.update(doc(fs, 'groups', GID, 'recurring', 'r1'), { nextDate: Timestamp.fromDate(new Date('2027-02-01T00:00:00Z')), updatedAt: serverTimestamp() });
+    await assertSucceeds(b.commit());
+  });
+
+  test('the date only moves forward, and nothing else can change', async () => {
+    await seedRule();
+    await assertFails(updateDoc(rule('bob'), { nextDate: Timestamp.fromDate(new Date('2026-12-01T00:00:00Z')), updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(rule('bob'), { amountPaise: 100, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(rule('carol'), { nextDate: Timestamp.fromDate(new Date('2027-02-01T00:00:00Z')), updatedAt: serverTimestamp() }));
+  });
+
+  test('an edit cannot attach or detach an expense from a repeat', async () => {
+    await seedRule();
+    const before = expenseData('alice');
+    const b = editBatch('alice', 'e-alice', before, { recurringId: 'r1' });
+    await assertFails(b.commit());
+  });
+
+  test('any member can stop it; then no more copies can be added', async () => {
+    await seedRule();
+    await assertFails(deleteDoc(rule('carol')));
+    await assertSucceeds(deleteDoc(rule('bob')));
+    await assertFails(setDoc(exp('alice', 'r1_20270101'), expenseData('alice', { recurringId: 'r1' })));
+  });
+});

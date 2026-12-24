@@ -1,5 +1,9 @@
 package com.example.xpensesplitter.ui.settle
 
+import com.example.xpensesplitter.domain.GroupShare
+import com.example.xpensesplitter.domain.PersonBalance
+import com.example.xpensesplitter.domain.Reminders
+import com.example.xpensesplitter.ui.components.sendReminder
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -136,6 +140,7 @@ fun SettleUpRoute(
     val scope = rememberCoroutineScope()
     val copied = stringResource(R.string.settle_copied)
     val chooserTitle = stringResource(R.string.settle_chooser)
+    val remindTitle = stringResource(R.string.remind_chooser)
     val hasUpiApp = remember { context.hasUpiApp() }
 
     // Ask only after the UPI app actually took over the screen (our activity stopped), so
@@ -191,6 +196,11 @@ fun SettleUpRoute(
             if (Build.VERSION.SDK_INT < 33) scope.launch { snackbar.showSnackbar(copied) }
         },
         onShowQr = vm::validate,
+        onRemind = {
+            val owed = state.remainingPaise
+            val person = PersonBalance(state.otherUid, state.otherName, state.otherAvatar, null, owed, listOf(GroupShare(state.groupId, state.groupName, owed)))
+            sendReminder(context, Reminders.message(state.otherName, person, state.myUpiId), remindTitle)
+        },
         onRecordOtherWay = vm::onRecordOtherWay,
         onConfirm = vm::onConfirm,
         onDismissConfirm = vm::onDismissConfirm,
@@ -214,6 +224,7 @@ fun SettleUpScreen(
     onCopyUpi: (String) -> Unit,
     /** Returns false when the amount is not valid yet, so the QR isn't shown. */
     onShowQr: () -> Boolean,
+    onRemind: () -> Unit,
     onRecordOtherWay: () -> Unit,
     onConfirm: () -> Unit,
     onDismissConfirm: () -> Unit,
@@ -285,6 +296,14 @@ fun SettleUpScreen(
                         Button(onClick = onRecordOtherWay, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                             Text(stringResource(R.string.settle_record_received, state.otherName))
                         }
+                        if (state.remainingPaise > 0) {
+                            Spacer(Modifier.height(12.dp))
+                            OutlinedButton(
+                                onClick = onRemind,
+                                colors = solidOutlinedButtonColors(),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) { Text(stringResource(R.string.remind_whatsapp)) }
+                        }
                     }
                     upiId == null -> {
                         Note(stringResource(R.string.settle_no_upi_id, state.otherName))
@@ -294,7 +313,7 @@ fun SettleUpScreen(
                             PlaqueButton(
                                 text = stringResource(R.string.settle_pay_upi),
                                 icon = Icons.Outlined.Send,
-                                paint = Xpense.colors.paint(PaintName.MARIGOLD),
+                                paint = null,
                                 onClick = onPay,
                                 modifier = Modifier.fillMaxWidth(),
                             )

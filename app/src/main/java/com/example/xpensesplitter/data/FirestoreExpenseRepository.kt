@@ -1,7 +1,11 @@
 package com.example.xpensesplitter.data
 
 import com.example.xpensesplitter.di.ApplicationScope
+import com.example.xpensesplitter.domain.Recurrence
+import com.example.xpensesplitter.domain.RecurringExpense
+import com.example.xpensesplitter.domain.Repeat
 import com.example.xpensesplitter.domain.model.Expense
+import java.time.LocalDate
 import com.example.xpensesplitter.domain.model.ExpenseActivity
 import com.example.xpensesplitter.domain.model.ExpenseDraft
 import com.example.xpensesplitter.domain.repository.DataError
@@ -39,6 +43,7 @@ class FirestoreExpenseRepository @Inject constructor(
     private fun expenses(groupId: String) = db.collection(Col.GROUPS).document(groupId).collection(Col.EXPENSES)
     private fun settlements(groupId: String) = db.collection(Col.GROUPS).document(groupId).collection(Col.SETTLEMENTS)
     private fun activity(groupId: String) = db.collection(Col.GROUPS).document(groupId).collection(Col.ACTIVITY)
+    private fun recurring(groupId: String) = db.collection(Col.GROUPS).document(groupId).collection(Col.RECURRING)
 
     private val _pendingDeletes = MutableStateFlow<Set<String>>(emptySet())
     override val pendingDeletes: StateFlow<Set<String>> = _pendingDeletes.asStateFlow()
@@ -73,15 +78,73 @@ class FirestoreExpenseRepository @Inject constructor(
         "updatedAt" to FieldValue.serverTimestamp(),
     )
 
-    override fun addExpense(groupId: String, uid: String, draft: ExpenseDraft): String {
+    override fun addExpense(groupId: String, uid: String, draft: ExpenseDraft, repeat: Repeat): String {
         val ref = expenses(groupId).document()
         val fields = draft.toFields() + mapOf(
             "createdBy" to uid,
             "createdAt" to FieldValue.serverTimestamp(),
         )
         // Never awaited: the local cache shows it at once and it syncs when online.
-        failures.watch(WriteKind.EXPENSE, ref.set(fields))
+        if (repeat == Repeat.NEVER) {
+            failures.watch(WriteKind.EXPENSE, ref.set(fields))
+        } else {
+            val rule = recurring(groupId).document()
+            val anchor = draft.date.dayOfMonth
+            val batch = db.batch()
+            batch.set(ref, fields + ("recurringId" to rule.id))
+            batch.set(
+                rule,
+                draft.toFields().filterKeys { it != "date" } + mapOf(
+                    "repeat" to repeat.name,
+                    "anchorDay" to anchor,
+                    "nextDate" to Recurrence.after(draft.date, repeat, anchor).toTimestamp(),
+                    "createdBy" to uid,
+                    "createdAt" to FieldValue.serverTimestamp(),
+                ),
+            )
+            failures.watch(WriteKind.EXPENSE, batch.commit())
+        }
         return ref.id
+    }
+
+    override fun observeRecurring(groupId: String): Flow<Live<List<RecurringExpense>>> =
+        recurring(groupId).orderBy("nextDate").liveList { it.toRecurring() }
+
+    override fun stopRecurring(groupId: String, recurringId: String) {
+        failures.watch(WriteKind.EXPENSE, recurring(groupId).document(recurringId).delete())
+    }
+
+    override suspend fun addDueCopies(groupId: String, uid: String, memberIds: Set<String>, today: LocalDate): Int? {
+        val rules = runCatching { recurring(groupId).get(Source.SERVER).await() }.getOrNull() ?: return null
+        var added = 0
+        for (doc in rules.documents) {
+            val r = doc.toRecurring() ?: continue
+            if (r.nextDate.isAfter(today)) continue
+            if (!memberIds.containsAll(r.draft.paidBy.keys + r.draft.shares.keys)) continue
+            added += runCatching {
+                db.runTransaction { tx ->
+                    // Reads first: the rule as it is now, then each copy it would add.
+                    val fresh = tx.get(doc.reference).toRecurring() ?: return@runTransaction 0
+                    val due = Recurrence.due(fresh, today)
+                    if (due.dates.isEmpty()) return@runTransaction 0
+                    val copies = due.dates.map { d -> d to expenses(groupId).document(Recurrence.copyId(fresh.id, d)) }
+                    val missing = copies.filter { (_, ref) -> !tx.get(ref).exists() }
+                    for ((d, ref) in missing) {
+                        tx.set(
+                            ref,
+                            fresh.draft.copy(date = d).toFields() + mapOf(
+                                "createdBy" to uid,
+                                "createdAt" to FieldValue.serverTimestamp(),
+                                "recurringId" to fresh.id,
+                            ),
+                        )
+                    }
+                    tx.update(doc.reference, mapOf("nextDate" to due.nextDate.toTimestamp(), "updatedAt" to FieldValue.serverTimestamp()))
+                    missing.size
+                }.await()
+            }.getOrDefault(0)
+        }
+        return added
     }
 
     /** The expense as this device knows it: the local cache first, so edits work offline. */

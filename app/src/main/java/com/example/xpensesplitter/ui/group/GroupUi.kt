@@ -39,6 +39,7 @@ sealed interface LedgerRow {
         val myEffectPaise: Long?,
         override val pending: Boolean,
         val edited: Boolean = false,
+        val repeating: Boolean = false,
     ) : LedgerRow
 
     data class PaymentRow(
@@ -151,6 +152,7 @@ object GroupMapper {
                 myEffectPaise = if (involved) (e.paidBy[me] ?: 0L) - (e.shares[me] ?: 0L) else null,
                 pending = e.hasPendingWrites,
                 edited = e.editCount > 0,
+                repeating = e.recurringId != null,
             )
         }
         val allPayments = settlements.map { s ->

@@ -1,6 +1,9 @@
 package com.example.xpensesplitter.data
 
 import com.example.xpensesplitter.domain.Validation
+import com.example.xpensesplitter.domain.RecurringExpense
+import com.example.xpensesplitter.domain.Repeat
+import com.example.xpensesplitter.domain.model.ExpenseDraft
 import com.example.xpensesplitter.domain.SplitType
 import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Category
@@ -43,6 +46,7 @@ internal object Col {
     const val SETTLEMENTS = "settlements"
     const val INVITES = "invites"
     const val ACTIVITY = "activity"
+    const val RECURRING = "recurring"
 }
 
 // ------------------------------------------------------------------ flows
@@ -194,6 +198,33 @@ internal fun DocumentSnapshot.toExpense(): Expense? {
         updatedAt = getTimestamp("updatedAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE).toInstant(),
         hasPendingWrites = metadata.hasPendingWrites(),
         editCount = (get("editCount").asLong() ?: 0L).toInt(),
+        recurringId = getString("recurringId"),
+    )
+}
+
+internal fun DocumentSnapshot.toRecurring(): RecurringExpense? {
+    val amount = get("amountPaise").asLong() ?: return null
+    val paidBy = get("paidBy").asPaiseMap() ?: return null
+    val shares = get("shares").asPaiseMap() ?: return null
+    if (!Validation.isConsistentExpense(amount, paidBy, shares)) return null
+    val repeat = runCatching { Repeat.valueOf(getString("repeat") ?: "") }.getOrNull()?.takeIf { it != Repeat.NEVER } ?: return null
+    val next = getTimestamp("nextDate")?.toLocalDate() ?: return null
+    return RecurringExpense(
+        id = id,
+        draft = ExpenseDraft(
+            title = getString("title") ?: return null,
+            amountPaise = amount,
+            paidBy = paidBy,
+            shares = shares,
+            splitType = runCatching { SplitType.valueOf(getString("splitType") ?: "EQUAL") }.getOrDefault(SplitType.EQUAL),
+            category = Category.fromKey(getString("category")),
+            note = getString("note"),
+            date = next,
+        ),
+        repeat = repeat,
+        anchorDay = (get("anchorDay").asLong() ?: next.dayOfMonth.toLong()).toInt().coerceIn(1, 31),
+        nextDate = next,
+        createdBy = getString("createdBy") ?: return null,
     )
 }
 

@@ -157,6 +157,7 @@ class FirestoreGroupRepository @Inject constructor(
             deleteAll(ref.collection(Col.EXPENSES))
             deleteAll(ref.collection(Col.SETTLEMENTS))
             deleteAll(ref.collection(Col.ACTIVITY))
+            deleteAll(ref.collection(Col.RECURRING))
             if (group.inviteCode.isNotEmpty()) {
                 val invite = db.collection(Col.INVITES).document(group.inviteCode)
                 if (invite.get(Source.SERVER).await().exists()) invite.delete().await()

@@ -187,7 +187,7 @@ fun InviteScreen(
             )
             Spacer(Modifier.height(24.dp))
             Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                PlaqueButton(stringResource(R.string.invite_share), Icons.Outlined.Share, Xpense.colors.home, onClick = { onShare(ui) })
+                PlaqueButton(stringResource(R.string.invite_share), Icons.Outlined.Share, null, onClick = { onShare(ui) })
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
                     onClick = { onCopy(ui) },

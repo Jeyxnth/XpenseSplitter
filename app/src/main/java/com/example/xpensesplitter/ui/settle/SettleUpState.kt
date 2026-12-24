@@ -43,6 +43,8 @@ data class SettleUpUiState(
     val amountError: AmountError? = null,
     /** The payee's UPI ID, only when I pay and they have added one. */
     val payeeUpiId: String? = null,
+    /** My own UPI ID, for the reminder when they owe me. */
+    val myUpiId: String? = null,
     val confirm: ConfirmKind? = null,
     val offline: Boolean = false,
 ) {
@@ -103,6 +105,7 @@ object SettleUpMapper {
             pendingPaise = pending,
             amountText = if (remaining > 0) Money.toInput(remaining) else "",
             payeeUpiId = if (direction == SettleDirection.I_PAY) other.upiId?.trim()?.takeIf { it.isNotEmpty() } else null,
+            myUpiId = group.members[me]?.upiId?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
 

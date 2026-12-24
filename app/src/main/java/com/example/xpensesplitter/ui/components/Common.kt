@@ -70,17 +70,16 @@ fun PaintChip(name: String, paint: Paint, modifier: Modifier = Modifier, size: I
     Box(
         modifier
             .size(size.dp)
-            .background(paint.board, MaterialTheme.shapes.small)
+            .background(paint.board, androidx.compose.foundation.shape.RoundedCornerShape((size * 0.32f).dp))
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
         // The letter is decorative and sits in a fixed box, so it does not follow font scale.
-        val letterSize = with(LocalDensity.current) { (size * 0.75f).dp.toSp() }
+        val letterSize = with(LocalDensity.current) { (size * 0.5f).dp.toSp() }
         Text(
             text = name.trim().firstOrNull()?.uppercase() ?: "·",
             style = Xpense.type.boardTitle.copy(fontSize = letterSize, lineHeight = letterSize),
             color = paint.ink,
-            modifier = Modifier.padding(top = 3.dp),
         )
     }
 }
@@ -130,11 +129,11 @@ fun NotSyncedMark(modifier: Modifier = Modifier) {
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onBackground,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp)
+            .padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 10.dp)
             .semantics { heading() },
     )
 }
@@ -208,4 +207,18 @@ fun Modifier.rowMotion(scope: LazyItemScope): Modifier = with(scope) {
             fadeOutSpec = tween(150),
         )
     }
+}
+
+/** "Today", "Mon 21 Dec": a small label above a day's rows. */
+@Composable
+fun DateHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)
+            .semantics { heading() },
+    )
 }

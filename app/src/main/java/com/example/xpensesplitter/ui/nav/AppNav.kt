@@ -1,5 +1,17 @@
 package com.example.xpensesplitter.ui.nav
 
+import androidx.compose.ui.platform.LocalContext
+import com.example.xpensesplitter.domain.FeedKind
+import com.example.xpensesplitter.domain.Reminders
+import com.example.xpensesplitter.ui.components.sendReminder
+import com.example.xpensesplitter.ui.home.HomeContent
+import com.example.xpensesplitter.ui.home.MainActions
+import com.example.xpensesplitter.ui.home.MainScreen
+import com.example.xpensesplitter.ui.home.MainTab
+import com.example.xpensesplitter.ui.home.PersonSheet
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -72,7 +84,6 @@ import com.example.xpensesplitter.ui.settings.GroupSettingsRoute
 import com.example.xpensesplitter.ui.invite.JoinRoute
 import com.example.xpensesplitter.ui.group.GroupScreenState
 import com.example.xpensesplitter.ui.group.GroupViewModel
-import com.example.xpensesplitter.ui.home.HomeScreen
 import com.example.xpensesplitter.ui.home.HomeViewModel
 import com.example.xpensesplitter.ui.profile.ProfileScreen
 import com.example.xpensesplitter.ui.profile.ProfileViewModel
@@ -240,16 +251,49 @@ data class UiMessage(
 private fun HomeRoute(snackbar: SnackbarHostState, backStack: NavBackStack<NavKey>) {
     val vm = hiltViewModel<HomeViewModel>()
     val state by vm.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val resources = LocalResources.current
     var creating by rememberSaveable { mutableStateOf(false) }
-    HomeScreen(
-        state = state,
-        snackbar = snackbar,
-        onOpenGroup = { backStack.add(GroupKey(it)) },
-        onNewGroup = { creating = true },
-        onJoin = { backStack.add(JoinKey()) },
-        onProfile = { backStack.add(ProfileKey) },
-        onRetry = vm::retry,
+    var tab by rememberSaveable { mutableStateOf(MainTab.HOME) }
+    var personUid by rememberSaveable { mutableStateOf<String?>(null) }
+    // Back from Groups or Activity goes to Home first; Back from Home leaves the app.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = tab != MainTab.HOME,
+        onBackCompleted = { tab = MainTab.HOME },
     )
+    MainScreen(
+        state = state,
+        tab = tab,
+        snackbar = snackbar,
+        actions = MainActions(
+            onTab = { tab = it },
+            onOpenGroup = { backStack.add(GroupKey(it)) },
+            onNewGroup = { creating = true },
+            onJoin = { backStack.add(JoinKey()) },
+            onProfile = { backStack.add(ProfileKey) },
+            onRetry = vm::retry,
+            onOpenFeed = { f ->
+                if (f.expenseId != null && f.kind != FeedKind.DELETED) backStack.add(ExpenseKey(f.groupId, f.expenseId))
+                else backStack.add(GroupKey(f.groupId))
+            },
+            onPerson = { personUid = it.uid },
+        ),
+    )
+    val person = (state.content as? HomeContent.Ready)?.people?.firstOrNull { it.uid == personUid }
+    if (person != null) {
+        PersonSheet(
+            p = person,
+            onDismiss = { personUid = null },
+            onSettle = { groupId ->
+                personUid = null
+                backStack.add(SettleKey(groupId, person.uid))
+            },
+            onRemind = {
+                sendReminder(context, Reminders.message(person.name, person, state.myUpi), resources.getString(R.string.remind_chooser))
+            },
+        )
+    }
     if (creating) {
         NewGroupDialog(
             onDismiss = { creating = false },

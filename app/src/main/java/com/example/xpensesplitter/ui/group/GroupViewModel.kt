@@ -1,8 +1,10 @@
 package com.example.xpensesplitter.ui.group
 
+import com.example.xpensesplitter.data.RecurringRunner
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import com.example.xpensesplitter.R
 import com.example.xpensesplitter.domain.repository.AuthRepository
 import com.example.xpensesplitter.domain.repository.ConnectivityMonitor
@@ -33,7 +35,16 @@ class GroupViewModel @AssistedInject constructor(
     private val expenses: ExpenseRepository,
     connectivity: ConnectivityMonitor,
     @ApplicationContext context: Context,
+    runner: RecurringRunner,
 ) : ViewModel() {
+
+    init {
+        viewModelScope.launch {
+            combine(auth.session, groups.observeGroup(groupId), connectivity.isOnline) { s, g, online ->
+                if (online && s is Session.SignedIn && g is Live.Ready) s.uid to g.value else null
+            }.collect { ready -> ready?.let { (uid, g) -> runner.run(listOf(g), uid) } }
+        }
+    }
 
     @AssistedFactory
     interface Factory {

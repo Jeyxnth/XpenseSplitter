@@ -99,6 +99,8 @@ data class Expense(
     val hasPendingWrites: Boolean = false,
     /** How many times it has been edited; each edit has an entry in the group's activity log. */
     val editCount: Int = 0,
+    /** Set when a repeating expense added this one. */
+    val recurringId: String? = null,
 ) {
     fun toLedger() = LedgerExpense(paidBy = paidBy, shares = shares)
 }

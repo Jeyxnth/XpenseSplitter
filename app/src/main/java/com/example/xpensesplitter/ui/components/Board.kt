@@ -14,7 +14,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -39,8 +40,8 @@ import com.example.xpensesplitter.ui.theme.Xpense
 import kotlin.math.abs
 
 /**
- * A signboard: a flat field of [paint] inside a painted lorry frame, with a fringe hanging
- * below it. Content is drawn in the paint's ink.
+ * A hero card: a 28dp rounded card in [paint], inset from the screen edges. Content is drawn
+ * in the paint's ink.
  */
 @Composable
 fun Board(
@@ -48,45 +49,33 @@ fun Board(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth()) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .background(paint.board)
-                .lorryFrame(paint),
-        ) {
-            CompositionLocalProvider(LocalContentColor provides paint.ink) {
-                Column(
-                    Modifier.padding(horizontal = LorryFrameInset + 10.dp, vertical = LorryFrameInset + 6.dp),
-                    content = content,
-                )
-            }
+    Box(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        CompositionLocalProvider(LocalContentColor provides paint.ink) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(paint.board)
+                    .padding(horizontal = 24.dp, vertical = 22.dp),
+                content = content,
+            )
         }
-        LorryFringe(paint)
     }
 }
 
-/** Board lettering: the text, with a solid signwriter's shade 2dp right and down. */
+/** Card lettering in the paint's ink. [shade] is accepted for older callers and ignored. */
 @Composable
 fun ShadedText(
     text: String,
     style: TextStyle,
     paint: Paint,
     modifier: Modifier = Modifier,
-    shade: androidx.compose.ui.graphics.Color = paint.shade,
+    @Suppress("UNUSED_PARAMETER") shade: androidx.compose.ui.graphics.Color = paint.shade,
 ) {
-    Box(modifier) {
-        Text(
-            text = text,
-            style = style,
-            color = shade,
-            modifier = Modifier.offset(x = 2.dp, y = 2.dp).semantics { },
-        )
-        Text(text = text, style = style, color = paint.ink)
-    }
+    Text(text = text, style = style, color = paint.ink, modifier = modifier)
 }
 
-/** The painted balance: sentence, figure and context, read by TalkBack as one sentence. */
+/** The balance: sentence, figure and context, read by TalkBack as one sentence. */
 @Composable
 fun BalanceBoardContent(
     balancePaise: Long,
@@ -114,9 +103,9 @@ fun BalanceBoardContent(
             ShadedText(title, Xpense.type.boardTitle, paint)
             Spacer(Modifier.height(4.dp))
         }
-        Text(context, style = MaterialTheme.typography.bodyMedium, color = paint.ink.copy(alpha = 0.8f))
-        Spacer(Modifier.height(12.dp))
-        Text(sentence, style = MaterialTheme.typography.bodyLarge)
+        Text(context, style = MaterialTheme.typography.labelLarge, color = paint.shade)
+        Spacer(Modifier.height(14.dp))
+        Text(sentence, style = MaterialTheme.typography.bodyLarge, color = paint.shade)
         if (balancePaise != 0L) {
             AnimatedContent(
                 targetState = amount,
@@ -130,7 +119,7 @@ fun BalanceBoardContent(
                 },
                 label = "board figure",
             ) { value ->
-                ShadedText(value, figureStyle, paint, Modifier.padding(top = 4.dp))
+                ShadedText(value, figureStyle, paint, Modifier.padding(top = 2.dp))
             }
         }
     }

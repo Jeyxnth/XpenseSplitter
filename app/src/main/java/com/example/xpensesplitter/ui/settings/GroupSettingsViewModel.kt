@@ -44,7 +44,7 @@ class GroupSettingsViewModel @AssistedInject constructor(
     @Assisted val groupId: String,
     private val auth: AuthRepository,
     private val groups: GroupRepository,
-    expenses: ExpenseRepository,
+    private val expenses: ExpenseRepository,
     connectivity: ConnectivityMonitor,
 ) : ViewModel() {
 
@@ -74,6 +74,22 @@ class GroupSettingsViewModel @AssistedInject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GroupSettingsState.Loading)
 
     val online: StateFlow<Boolean> = connectivity.isOnline
+
+    val recurring: StateFlow<List<RecurringLine>> = combine(groups.observeGroup(groupId), expenses.observeRecurring(groupId)) { g, r ->
+        val members = (g as? Live.Ready)?.value?.memberIds?.toSet().orEmpty()
+        (r as? Live.Ready)?.value.orEmpty().map {
+            RecurringLine(
+                id = it.id,
+                title = it.draft.title,
+                amountPaise = it.draft.amountPaise,
+                repeat = it.repeat,
+                nextDate = it.nextDate,
+                paused = members.isNotEmpty() && !members.containsAll(it.draft.paidBy.keys + it.draft.shares.keys),
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun stopRecurring(id: String) = expenses.stopRecurring(groupId, id)
 
     /** What's typed in the name field; null until the person types, so the saved name shows. */
     var nameField by mutableStateOf<String?>(null)

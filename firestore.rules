@@ -215,7 +215,8 @@ service cloud.firestore {
 
         function validExpense(d, allowedUids) {
           return d.keys().hasOnly(['title', 'amountPaise', 'paidBy', 'shares', 'splitType', 'category',
-                                   'note', 'date', 'createdBy', 'createdAt', 'updatedAt', 'editCount'])
+                                   'note', 'date', 'createdBy', 'createdAt', 'updatedAt', 'editCount',
+                                   'recurringId'])
             && d.keys().hasAll(['title', 'amountPaise', 'paidBy', 'shares', 'splitType', 'date',
                                 'createdBy', 'createdAt', 'updatedAt'])
             && isString(d.title, 1, 80)
@@ -229,7 +230,12 @@ service cloud.firestore {
             && isOptionalString(d.get('note', null), 500)
             && d.date is timestamp
             && d.get('editCount', 0) is int
+            && isOptionalString(d.get('recurringId', null), 40)
             && d.updatedAt == request.time;
+        }
+
+        function recurringPath(id) {
+          return /databases/$(database)/documents/groups/$(groupId)/recurring/$(id);
         }
 
         function activityPath(id) {
@@ -243,13 +249,18 @@ service cloud.firestore {
           && request.resource.data.createdBy == uid()
           && request.resource.data.createdAt == request.time
           && request.resource.data.get('editCount', 0) == 0
-          && validExpense(request.resource.data, groupData(groupId).memberIds);
+          && validExpense(request.resource.data, groupData(groupId).memberIds)
+          // Added by a repeating expense: that repeat must exist (it is set up in the same
+          // batch as the first one, and stopping it stops new copies).
+          && (!('recurringId' in request.resource.data)
+              || existsAfter(recurringPath(request.resource.data.recurringId)));
 
         // Edits may still name people who have since left (anyone in the members map).
         allow update: if isMemberOf(groupData(groupId))
           && (resource.data.createdBy == uid() || groupData(groupId).createdBy == uid())
           && request.resource.data.createdBy == resource.data.createdBy
           && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.get('recurringId', null) == resource.data.get('recurringId', null)
           && validExpense(request.resource.data, groupData(groupId).members.keys())
           // Every edit is numbered and logged in the same batch.
           && request.resource.data.editCount == resource.data.get('editCount', 0) + 1
@@ -262,6 +273,49 @@ service cloud.firestore {
               && existsAfter(activityPath(expenseId + '_del')))
             || isBeingDeletedBy(groupData(groupId))
           );
+      }
+
+      // ---------- repeating expenses ----------
+
+      match /recurring/{recurringId} {
+
+        function validRule(d, allowedUids) {
+          return d.keys().hasOnly(['title', 'amountPaise', 'paidBy', 'shares', 'splitType', 'category', 'note',
+                                   'repeat', 'anchorDay', 'nextDate', 'createdBy', 'createdAt', 'updatedAt'])
+            && d.keys().hasAll(['title', 'amountPaise', 'paidBy', 'shares', 'splitType', 'repeat', 'anchorDay',
+                                'nextDate', 'createdBy', 'createdAt', 'updatedAt'])
+            && isString(d.title, 1, 80)
+            && validAmount(d.amountPaise)
+            && d.paidBy is map && d.paidBy.size() >= 1 && d.paidBy.size() <= 50
+            && d.shares is map && d.shares.size() >= 1 && d.shares.size() <= 50
+            && d.paidBy.keys().hasOnly(allowedUids)
+            && d.shares.keys().hasOnly(allowedUids)
+            && d.splitType in ['EQUAL', 'EXACT', 'PERCENT', 'SHARES']
+            && isOptionalString(d.get('category', null), 30)
+            && isOptionalString(d.get('note', null), 500)
+            && d.repeat in ['WEEKLY', 'MONTHLY']
+            && d.anchorDay is int && d.anchorDay >= 1 && d.anchorDay <= 31
+            && d.nextDate is timestamp
+            && d.updatedAt == request.time;
+        }
+
+        allow read: if isMemberOf(groupData(groupId));
+
+        allow create: if isMemberOf(groupData(groupId))
+          && request.resource.data.createdBy == uid()
+          && request.resource.data.createdAt == request.time
+          && validRule(request.resource.data, groupData(groupId).memberIds);
+
+        // Any member's phone moves it on after adding the copies that were due. Only
+        // forward, and nothing else about it changes.
+        allow update: if isMemberOf(groupData(groupId))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nextDate', 'updatedAt'])
+          && request.resource.data.nextDate is timestamp
+          && request.resource.data.nextDate > resource.data.nextDate
+          && request.resource.data.updatedAt == request.time;
+
+        // Any member can stop it; copies already added stay.
+        allow delete: if isMemberOf(groupData(groupId));
       }
 
       // ---------- activity (expense edits and deletes) ----------

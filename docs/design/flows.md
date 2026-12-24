@@ -4,16 +4,20 @@ Product context: [context-xpensesplitter.md](context-xpensesplitter.md).
 
 ## Navigation
 
-One back stack, no bottom bar: the app has one home and everything else is reached from it.
+One back stack under a bottom bar with three tabs: Home, Groups, Activity. Profile is the avatar on Home. Back from Groups or Activity returns to Home; back from Home leaves the app.
 
 ```
 Splash ─┬─ (no session) ─ Sign in ─┬─ Create account
         │                          └─ Reset password
-        └─ (session) ──── Home ─┬─ Group ─┬─ Add expense / Edit expense
+        └─ (session) ──── Main ─┬─ Home tab ─┬─ Person sheet ─┬─ Settle up (per group)
+                                │            │                └─ Remind on WhatsApp
+                                │            └─ Recent ── Activity tab
+                                ├─ Groups tab ─ Group ─┬─ Add expense / Edit expense
                                 │         ├─ Expense details ── Edit
                                 │         ├─ Settle up ── Record payment
                                 │         ├─ Invite (share · QR)
-                                │         └─ Group settings (rename · members · leave · delete)
+                                │         └─ Group settings (rename · members · repeating · leave · delete)
+                                ├─ Activity tab ─ Expense details / Group
                                 ├─ New group ── Invite
                                 ├─ Join group (code · scan) ── Preview ── Group
                                 └─ Profile
@@ -47,14 +51,24 @@ The submit button shows a progress indicator in place of its label and stays the
 
 Hierarchy, top to bottom:
 
-1. **Overall position.** One sentence and one amount: "You're owed ₹1,240.50", "You owe ₹380", "You're all settled up". Sub-line: "across 3 groups". Owed and owing differ by word, sign and colour.
-2. **Groups.** Each row: group name, member count, my balance in that group in words ("you're owed ₹600", "you owe ₹300", "settled"). Sorted by name. A group with unsynced changes shows a small "Not synced" mark.
-3. **Actions.** A primary "New group" floating button; "Join with a code" in the top bar and in the empty state. Profile is the avatar in the top bar.
+1. **Greeting** "Hi, Asha" and the avatar, which opens Profile.
+2. **Overall position** on the black card. One sentence and one amount: "You're owed ₹1,240.50", "You owe ₹380", "You're all settled up". Context: "Across 3 groups". When money goes both ways, two pills under it: "Owed to you ₹900" and "You owe ₹760".
+3. **People.** One row per person I owe or who owes me, netted across every group we share: avatar, name, "in Goa trip, Pune flat", "you're owed ₹600" / "you owe ₹300". People owed to me come first. The numbers are the sum of each group's suggested payments that involve me, so they match what Settle up asks for. Nobody square appears; with nobody left: "All square with everyone".
+4. **Recent.** The five newest items from the Activity tab, then "See all activity".
+
+Tapping a person opens a **person sheet**: "Asha owes you ₹140.25", then each group with its own balance and "Settle up", and, when they owe me, "Remind on WhatsApp".
+
+**Remind on WhatsApp** opens WhatsApp (or WhatsApp Business) with the text ready; the person picks the chat and sends it. Without WhatsApp the system share sheet opens. The text: "Hi Asha! Just a gentle reminder from XpenseSplitter: ₹600 for Pune flat. My UPI ID: … Thanks!" With several groups it lists each; when money goes both ways it shows both sides ("₹140.25 overall: ₹1,000.25 for Goa trip, less ₹860 I owe you for Pune flat."). The UPI line appears only when I have one. The same button is on Settle up when the other person owes me.
+
+**Groups tab.** The group list: name, member count, my balance in words, "Not synced" mark. "Join with a code" at the top; "New group" floating button.
+
+**Activity tab.** Everything from all my groups, newest first, under date headers: expenses added, edited and deleted; payments recorded, waiting, confirmed and declined. Each row: what happened ("Bob added Wifi", "You paid Asha", "Bob says they paid you"), group and time ("Pune flat · 1h ago · Repeating"), the amount, and what it meant for me ("you owe ₹400"). Tapping an expense opens its details; anything else opens the group.
 
 | State | Shown |
 |---|---|
-| Loading (first launch, no cache) | Skeleton of two group rows; the position line reads "Loading your groups". |
+| Loading (first launch, no cache) | Skeleton rows; the card reads "Loading your groups". |
 | Empty | "No groups yet" · "Make a group for a trip, a flat or a dinner, then share its code." · "New group" · "Join with a code" |
+| No activity | Activity tab: "Nothing yet" · "Expenses and payments from all your groups show up here." |
 | Offline | A quiet bar under the top bar: "Offline. Changes will sync when you're back." Data from the cache stays fully usable. |
 | Error (listener denied/failed) | "Couldn't load your groups." · "Try again" |
 
@@ -69,7 +83,7 @@ Hierarchy:
    - **Balances**: every member and every past member with a non-zero balance, largest first; then "Suggested payments" from the settlement plan.
 4. **Overflow menu**: Invite people · Group settings.
 
-Group settings: name (editable), members list with "Remove" for the creator (shown only for zero-balance members, otherwise "Settle up first"), invite code, "Leave group" (non-creators), "Delete group" (creator).
+Group settings: name (editable), repeating expenses (each with what, how much, how often, next date, and "Stop"), members list with "Remove" for the creator (shown only for zero-balance members, otherwise "Settle up first"), invite code, "Leave group" (non-creators), "Delete group" (creator).
 
 | State | Shown |
 |---|---|
@@ -91,6 +105,9 @@ One screen, amount first.
 3. **Paid by / Split** summary line: "Paid by you · Split equally among 4". Tapping either opens the split sheet. These defaults mean the simple case is amount, title, Save.
 4. Date (defaults to today), note (optional, collapsed).
 5. **Save** in the top bar and as the keyboard's Done action.
+6. **Repeat** (new expenses only): "Doesn't repeat" · "Every week" · "Every month", with a line saying when the next one comes: "Added again on the 24th of each month. Next: Sun 24 Jan 2027."
+
+**Repeating expenses.** Saving with a repeat adds the expense now and sets up the repeat in the same write. When the next date arrives, the first member's app to open with a connection adds the copy, with the same payer and split, dated on its day; every member's app can do it, and two apps can't add the same copy. After a gap, every missed copy is added (up to 12 at a time). A monthly repeat on the 31st lands on the last day of shorter months. Copies are ordinary expenses tagged "Repeating", so they can be edited or deleted one by one. "Stop" in Group settings ends future copies and keeps the ones already added. If someone in the split leaves the group, the repeat pauses ("Paused: someone in it has left the group") until it is stopped and set up again.
 
 The split sheet (one step away):
 - **Paid by**: "You" by default; choosing "Several people" shows an amount per person and "₹120 left to assign".

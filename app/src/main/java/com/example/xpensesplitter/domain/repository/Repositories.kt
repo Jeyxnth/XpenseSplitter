@@ -1,5 +1,7 @@
 package com.example.xpensesplitter.domain.repository
 
+import com.example.xpensesplitter.domain.RecurringExpense
+import com.example.xpensesplitter.domain.Repeat
 import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.ExpenseActivity
@@ -108,8 +110,24 @@ interface ExpenseRepository {
     fun observeExpenses(groupId: String): Flow<Live<List<Expense>>>
     fun observeSettlements(groupId: String): Flow<Live<List<Settlement>>>
 
-    /** Queued locally; never waits for the server. Returns the id. */
-    fun addExpense(groupId: String, uid: String, draft: ExpenseDraft): String
+    /**
+     * Queued locally; never waits for the server. Returns the id. With a [repeat], the same
+     * batch sets up the repeating expense, and later copies are added by [addDueCopies].
+     */
+    fun addExpense(groupId: String, uid: String, draft: ExpenseDraft, repeat: Repeat = Repeat.NEVER): String
+
+    fun observeRecurring(groupId: String): Flow<Live<List<RecurringExpense>>>
+
+    /** Stops future copies. Copies already added stay. */
+    fun stopRecurring(groupId: String, recurringId: String)
+
+    /**
+     * Adds every copy that is due by [today] for the group's repeating expenses, each in a
+     * transaction so two phones can't add the same copy. Needs a connection; returns how
+     * many were added, or null when the server couldn't be reached. Skips one whose payer
+     * or sharers are no longer all in the group.
+     */
+    suspend fun addDueCopies(groupId: String, uid: String, memberIds: Set<String>, today: java.time.LocalDate): Int?
     /** Queued with an entry in the activity log recording what changed and who changed it. */
     fun updateExpense(groupId: String, uid: String, expenseId: String, draft: ExpenseDraft)
 

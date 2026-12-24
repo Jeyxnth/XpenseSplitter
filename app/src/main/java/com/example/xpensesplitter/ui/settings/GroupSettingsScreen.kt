@@ -1,5 +1,12 @@
 package com.example.xpensesplitter.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.xpensesplitter.domain.Repeat
+import com.example.xpensesplitter.ui.components.IconDisc
+import com.example.xpensesplitter.ui.components.dayLabel
+import com.example.xpensesplitter.ui.theme.paintNameFor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,6 +72,7 @@ fun GroupSettingsRoute(groupId: String, onBack: () -> Unit, onEvent: (GroupSetti
     )
     val state by vm.state.collectAsStateWithLifecycle()
     val online by vm.online.collectAsStateWithLifecycle()
+    val recurring by vm.recurring.collectAsStateWithLifecycle()
     LaunchedEffect(vm) { vm.events.collect(onEvent) }
     Scaffold(
         modifier = Modifier.screenGround(),
@@ -79,14 +87,14 @@ fun GroupSettingsRoute(groupId: String, onBack: () -> Unit, onEvent: (GroupSetti
                 Modifier.padding(padding).padding(24.dp),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            is GroupSettingsState.Ready -> GroupSettingsContent(s.ui, vm, online, Modifier.padding(padding))
+            is GroupSettingsState.Ready -> GroupSettingsContent(s.ui, recurring, vm, online, Modifier.padding(padding))
         }
     }
 }
 
 @Composable
-private fun GroupSettingsContent(ui: GroupSettingsUi, vm: GroupSettingsViewModel, online: Boolean, modifier: Modifier) {
-    var confirm by rememberSaveable { mutableStateOf<String?>(null) } // "leave", "delete" or a uid to remove
+private fun GroupSettingsContent(ui: GroupSettingsUi, recurring: List<RecurringLine>, vm: GroupSettingsViewModel, online: Boolean, modifier: Modifier) {
+    var confirm by rememberSaveable { mutableStateOf<String?>(null) } // "leave", "delete", "stop:<id>" or a uid to remove
     Column(
         modifier
             .fillMaxSize()
@@ -125,6 +133,13 @@ private fun GroupSettingsContent(ui: GroupSettingsUi, vm: GroupSettingsViewModel
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
+        }
+
+        // ---- Repeating expenses
+        if (recurring.isNotEmpty()) {
+            Spacer(Modifier.height(28.dp))
+            SectionTitle(R.string.settings_repeating)
+            recurring.forEach { r -> RecurringRow(r, onStop = { confirm = "stop:" + r.id }) }
         }
 
         // ---- Leave or delete
@@ -213,7 +228,17 @@ private fun GroupSettingsContent(ui: GroupSettingsUi, vm: GroupSettingsViewModel
             onConfirm = { confirm = null; vm.delete() },
             onDismiss = { confirm = null },
         )
-        else -> ui.members.firstOrNull { it.uid == c }?.let { m ->
+        else -> if (c.startsWith("stop:")) {
+            recurring.firstOrNull { it.id == c.removePrefix("stop:") }?.let { r ->
+                ConfirmDialog(
+                    title = stringResource(R.string.settings_stop_title, r.title),
+                    body = stringResource(R.string.settings_stop_body),
+                    action = stringResource(R.string.settings_repeating_stop),
+                    onConfirm = { confirm = null; vm.stopRecurring(r.id) },
+                    onDismiss = { confirm = null },
+                )
+            } ?: run { confirm = null }
+        } else ui.members.firstOrNull { it.uid == c }?.let { m ->
             ConfirmDialog(
                 title = stringResource(R.string.settings_remove_title, m.name),
                 body = stringResource(R.string.settings_remove_body, m.name),
@@ -261,6 +286,34 @@ private fun MemberLine(m: SettingsMember, onRemove: () -> Unit) {
             TextButton(onClick = onRemove, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.settings_remove))
             }
+        }
+    }
+}
+
+@Composable
+private fun RecurringRow(r: RecurringLine, onStop: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        IconDisc(Icons.Outlined.Repeat, Xpense.colors.paint(paintNameFor(r.id)), size = 36.dp)
+        Column(Modifier.weight(1f)) {
+            Text(r.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (r.paused) stringResource(R.string.settings_repeating_paused)
+                else stringResource(
+                    R.string.settings_repeating_line,
+                    Money.format(r.amountPaise),
+                    stringResource(if (r.repeat == Repeat.WEEKLY) R.string.repeat_tag_weekly else R.string.repeat_tag_monthly),
+                    dayLabel(r.nextDate),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = onStop, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.settings_repeating_stop))
         }
     }
 }
