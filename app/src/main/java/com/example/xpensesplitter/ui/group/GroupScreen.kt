@@ -68,6 +68,7 @@ import com.example.xpensesplitter.ui.components.PaintedAvatar
 import com.example.xpensesplitter.ui.components.PlaqueButton
 import com.example.xpensesplitter.ui.components.screenGround
 import com.example.xpensesplitter.ui.theme.PaintName
+import com.example.xpensesplitter.ui.theme.barPaintFor
 import com.example.xpensesplitter.domain.Money
 import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.BalanceBoardContent
@@ -108,13 +109,15 @@ fun GroupScreen(
     startOnBalances: Boolean = false,
 ) {
     val group = (state as? GroupScreenState.Ready)?.group
-    val paint = Xpense.colors.paint(paintNameFor(group?.id ?: ""))
+    val paintName = paintNameFor(group?.id ?: "")
+    val paint = Xpense.colors.paint(paintName)
+    val bar = Xpense.colors.paint(barPaintFor(paintName))
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     var tab by rememberSaveable { mutableStateOf(if (startOnBalances) GroupTab.BALANCES else GroupTab.EXPENSES) }
     var menu by remember { mutableStateOf(false) }
 
-    StatusBarIconsFor(if (scrolled) MaterialTheme.colorScheme.surfaceContainer else paint.board)
+    StatusBarIconsFor(if (scrolled) MaterialTheme.colorScheme.surfaceContainer else bar.board)
     Scaffold(
         modifier = Modifier.screenGround(),
         containerColor = Color.Transparent,
@@ -150,10 +153,10 @@ fun GroupScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (scrolled) MaterialTheme.colorScheme.surfaceContainer else paint.board,
+                        containerColor = if (scrolled) MaterialTheme.colorScheme.surfaceContainer else bar.board,
                         titleContentColor = MaterialTheme.colorScheme.onSurface,
-                        navigationIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else paint.ink,
-                        actionIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else paint.ink,
+                        navigationIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else bar.ink,
+                        actionIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else bar.ink,
                     ),
                 )
                 OfflineBar(offline)

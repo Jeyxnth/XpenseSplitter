@@ -57,6 +57,7 @@ import com.example.xpensesplitter.ui.components.PlaqueButton
 import com.example.xpensesplitter.ui.components.Wordmark
 import com.example.xpensesplitter.ui.components.screenGround
 import com.example.xpensesplitter.ui.theme.PaintName
+import com.example.xpensesplitter.ui.theme.barPaintFor
 import com.example.xpensesplitter.domain.Money
 import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.BalanceBoardContent
@@ -107,10 +108,11 @@ fun HomeScreen(
     onRetry: () -> Unit,
 ) {
     val paint = Xpense.colors.home
+    val bar = Xpense.colors.paint(barPaintFor(PaintName.MARIGOLD))
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
-    StatusBarIconsFor(if (scrolled) MaterialTheme.colorScheme.surfaceContainer else paint.board)
+    StatusBarIconsFor(if (scrolled) MaterialTheme.colorScheme.surfaceContainer else bar.board)
     Scaffold(
         modifier = Modifier.screenGround(),
         containerColor = Color.Transparent,
@@ -123,12 +125,12 @@ fun HomeScreen(
                         if (scrolled) {
                             Text(stringResource(R.string.app_name), style = Xpense.type.wordmark, maxLines = 1)
                         } else {
-                            Wordmark(stringResource(R.string.app_name), paint)
+                            Wordmark(stringResource(R.string.app_name), bar)
                         }
                     },
                     actions = {
                         TextButton(onClick = onJoin) {
-                            Text(stringResource(R.string.home_join_short), color = if (scrolled) MaterialTheme.colorScheme.primary else paint.ink)
+                            Text(stringResource(R.string.home_join_short), color = if (scrolled) MaterialTheme.colorScheme.primary else bar.ink)
                         }
                         val profileLabel = stringResource(R.string.home_profile)
                         IconButton(onClick = onProfile, modifier = Modifier.semantics { contentDescription = profileLabel }) {
@@ -136,9 +138,9 @@ fun HomeScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (scrolled) MaterialTheme.colorScheme.surfaceContainer else paint.board,
-                        titleContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else paint.ink,
-                        actionIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else paint.ink,
+                        containerColor = if (scrolled) MaterialTheme.colorScheme.surfaceContainer else bar.board,
+                        titleContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else bar.ink,
+                        actionIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else bar.ink,
                     ),
                 )
                 OfflineBar(state.offline)

@@ -146,6 +146,13 @@ private val DarkXpense = XpenseColors(
     isDark = true,
 )
 
+/** The top bar above a board is painted in a partner colour, so bar and board read as two pieces. */
+fun barPaintFor(board: PaintName): PaintName = when (board) {
+    PaintName.MARIGOLD -> PaintName.PEACOCK
+    PaintName.SKY -> PaintName.RANI
+    else -> PaintName.MARIGOLD
+}
+
 /** Each group's paint is fixed by its id, so it never changes between devices. */
 fun paintNameFor(groupId: String): PaintName {
     val choices = PaintName.entries.filter { it != PaintName.MARIGOLD }

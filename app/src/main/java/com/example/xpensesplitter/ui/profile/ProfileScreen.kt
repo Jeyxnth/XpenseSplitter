@@ -68,6 +68,9 @@ import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.paint
 import com.example.xpensesplitter.ui.components.screenGround
 import com.example.xpensesplitter.ui.theme.Xpense
+import com.example.xpensesplitter.ui.theme.barPaintFor
+import com.example.xpensesplitter.ui.components.solidFieldColors
+import com.example.xpensesplitter.ui.components.solidOutlinedButtonColors
 
 data class ProfileUiState(
     val name: String = "",
@@ -100,7 +103,8 @@ fun ProfileScreen(
     onSignOut: () -> Unit,
 ) {
     val paint = Xpense.colors.paint(state.avatar.paint())
-    StatusBarIconsFor(paint.board)
+    val bar = Xpense.colors.paint(barPaintFor(state.avatar.paint()))
+    StatusBarIconsFor(bar.board)
     Scaffold(
         modifier = Modifier.screenGround(),
         containerColor = Color.Transparent,
@@ -116,9 +120,9 @@ fun ProfileScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = paint.board,
-                        titleContentColor = paint.ink,
-                        navigationIconContentColor = paint.ink,
+                        containerColor = bar.board,
+                        titleContentColor = bar.ink,
+                        navigationIconContentColor = bar.ink,
                     ),
                 )
                 OfflineBar(state.offline)
@@ -201,6 +205,7 @@ fun ProfileScreen(
                     singleLine = true,
                     isError = state.nameError != null,
                     supportingText = state.nameError?.let { { Text(it) } },
+                    colors = solidFieldColors(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -211,6 +216,7 @@ fun ProfileScreen(
                     singleLine = true,
                     isError = state.upiError != null,
                     supportingText = { Text(state.upiError ?: stringResource(R.string.profile_upi_help)) },
+                    colors = solidFieldColors(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -228,6 +234,7 @@ fun ProfileScreen(
                         selected = state.theme == mode,
                         onClick = { onTheme(mode) },
                         shape = SegmentedButtonDefaults.itemShape(i, themes.size),
+                        colors = SegmentedButtonDefaults.colors(inactiveContainerColor = MaterialTheme.colorScheme.surface),
                     ) { Text(label) }
                 }
             }
@@ -236,10 +243,17 @@ fun ProfileScreen(
                 Modifier.padding(horizontal = 16.dp, vertical = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Button(onClick = onSave, enabled = state.canSave, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Button(
+                    onClick = onSave,
+                    enabled = state.canSave,
+                    // Solid when disabled too, so the ground pattern never shows through.
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.profile_save))
                 }
-                OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                OutlinedButton(onClick = onSignOut, colors = solidOutlinedButtonColors(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(stringResource(R.string.profile_sign_out))
                 }
             }

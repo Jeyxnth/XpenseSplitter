@@ -373,7 +373,8 @@ private fun DrawScope.moon(c: Offset, r: Float, p: Paint) {
 /** The app's name in Rozha One, shaded like the board lettering. */
 @Composable
 fun Wordmark(text: String, paint: Paint, modifier: Modifier = Modifier) {
-    ShadedText(text, Xpense.type.wordmark, paint, modifier, shade = paint.smallShade())
+    // Solid lettering: Rozha's hairline serifs blur under any drop shadow at this size.
+    Text(text, style = Xpense.type.wordmark, color = paint.ink, modifier = modifier, maxLines = 1)
 }
 
 /**
@@ -390,3 +391,18 @@ fun Modifier.screenGround(): Modifier {
     val alpha = if (Xpense.colors.isDark) 0.07f else 0.055f
     return this.background(bg).paintedGround(ink.copy(alpha = alpha))
 }
+
+/** Text fields get a solid fill so the ground pattern never shows inside them. */
+@Composable
+fun solidFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+    unfocusedContainerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+    errorContainerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+    disabledContainerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+)
+
+/** Outlined buttons get a solid fill for the same reason. */
+@Composable
+fun solidOutlinedButtonColors() = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+)

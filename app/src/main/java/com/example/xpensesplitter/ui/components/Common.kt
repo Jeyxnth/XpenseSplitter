@@ -152,7 +152,7 @@ fun EmptyState(
             Spacer(Modifier.size(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (primaryLabel != null) Button(onClick = onPrimary) { Text(primaryLabel) }
-                if (secondaryLabel != null) OutlinedButton(onClick = onSecondary) { Text(secondaryLabel) }
+                if (secondaryLabel != null) OutlinedButton(onClick = onSecondary, colors = solidOutlinedButtonColors()) { Text(secondaryLabel) }
             }
         }
     }
