@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.data
 
+import com.example.xpensesplitter.domain.Validation
 import com.example.xpensesplitter.domain.SplitType
 import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Category
@@ -152,12 +153,16 @@ internal fun DocumentSnapshot.toGroup(): Group? {
 
 internal fun DocumentSnapshot.toExpense(): Expense? {
     val amount = get("amountPaise").asLong() ?: return null
+    val paidBy = get("paidBy").asPaiseMap() ?: return null
+    val shares = get("shares").asPaiseMap() ?: return null
+    // An expense whose numbers don't add up is left out rather than miscounted.
+    if (!Validation.isConsistentExpense(amount, paidBy, shares)) return null
     return Expense(
         id = id,
         title = getString("title") ?: return null,
         amountPaise = amount,
-        paidBy = get("paidBy").asPaiseMap() ?: return null,
-        shares = get("shares").asPaiseMap() ?: return null,
+        paidBy = paidBy,
+        shares = shares,
         splitType = runCatching { SplitType.valueOf(getString("splitType") ?: "EQUAL") }.getOrDefault(SplitType.EQUAL),
         category = Category.fromKey(getString("category")),
         note = getString("note"),

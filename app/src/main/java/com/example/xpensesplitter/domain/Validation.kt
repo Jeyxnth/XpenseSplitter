@@ -19,6 +19,19 @@ object Validation {
     fun isPlausibleEmail(value: String) = emailPattern.matches(value.trim())
 
     fun cleanName(value: String) = value.trim().replace(Regex("\\s+"), " ")
+
+    /**
+     * Whether a stored expense can be counted: a positive amount within range, every
+     * payment and share positive, and payers and shares each adding up to the amount.
+     * firestore.rules cannot sum a map, so an expense written by a faulty client is
+     * checked here; counting one that fails would leave balances not adding up to zero.
+     */
+    fun isConsistentExpense(amountPaise: Long, paidBy: Map<String, Long>, shares: Map<String, Long>): Boolean {
+        if (amountPaise <= 0 || amountPaise > Money.MAX_PAISE) return false
+        if (paidBy.isEmpty() || shares.isEmpty()) return false
+        if (paidBy.values.any { it <= 0 || it > amountPaise } || shares.values.any { it <= 0 || it > amountPaise }) return false
+        return paidBy.values.sum() == amountPaise && shares.values.sum() == amountPaise
+    }
 }
 
 /**

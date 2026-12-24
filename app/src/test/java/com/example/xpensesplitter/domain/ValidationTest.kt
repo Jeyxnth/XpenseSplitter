@@ -47,4 +47,16 @@ class ValidationTest {
     fun `names are tidied`() {
         assertEquals("Priya Shah", Validation.cleanName("  Priya   Shah "))
     }
+
+    @Test fun consistent_expense_needs_payers_and_shares_to_add_up() {
+        val ok = Validation.isConsistentExpense(300, mapOf("a" to 300L), mapOf("a" to 100L, "b" to 200L))
+        assertTrue(ok)
+        // Shares short of the amount: counting it would leave balances off by 50 paise.
+        assertFalse(Validation.isConsistentExpense(300, mapOf("a" to 300L), mapOf("a" to 100L, "b" to 150L)))
+        assertFalse(Validation.isConsistentExpense(300, mapOf("a" to 200L), mapOf("a" to 300L)))
+        // A negative share balanced by a larger one still adds up but is not a real split.
+        assertFalse(Validation.isConsistentExpense(300, mapOf("a" to 300L), mapOf("a" to 400L, "b" to -100L)))
+        assertFalse(Validation.isConsistentExpense(0, emptyMap(), emptyMap()))
+        assertFalse(Validation.isConsistentExpense(300, mapOf("a" to 300L), emptyMap()))
+    }
 }

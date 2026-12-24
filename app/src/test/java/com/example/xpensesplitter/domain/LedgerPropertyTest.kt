@@ -93,4 +93,36 @@ class LedgerPropertyTest {
             assertTrue("run $run: plan settles everyone, left $after", after.values.all { it == 0L })
         }
     }
+
+    @Test
+    fun `every share is within one paisa of its exact proportion`() {
+        val rnd = Random(20261224)
+        repeat(2_000) { run ->
+            val n = rnd.nextInt(1, 9)
+            val people = (1..n).map { "p$it" }
+            val total = rnd.nextLong(1, 5_000_000)
+            // Weights: equal (all 1), shares (1..999) or percentages that add up to 10 000.
+            val weights: Map<String, Long> = when (rnd.nextInt(3)) {
+                0 -> people.associateWith { 1L }
+                1 -> people.associateWith { rnd.nextLong(1, 1_000) }
+                else -> {
+                    val cuts = (List(n - 1) { rnd.nextInt(0, 10_001) } + 0 + 10_000).sorted()
+                    people.mapIndexed { i, p -> p to (cuts[i + 1] - cuts[i]).toLong() }.toMap()
+                }
+            }
+            val spec = when {
+                weights.values.all { it == 1L } -> SplitSpec.Equal(people)
+                weights.values.sum() == 10_000L && run % 2 == 0 -> SplitSpec.Percent(weights.mapValues { it.value.toInt() })
+                weights.values.all { it <= 999 } -> SplitSpec.Shares(weights.mapValues { it.value.toInt() })
+                else -> SplitSpec.Percent(weights.mapValues { it.value.toInt() })
+            }
+            val shares = (SplitCalculator.split(total, spec) as SplitOutcome.Ok).shares
+            val w = weights.values.sum()
+            for ((p, weight) in weights) {
+                // |share − total × weight / W| < 1 paisa, kept in whole numbers.
+                val diff = (shares[p] ?: 0L) * w - total * weight
+                assertTrue("run $run: $p got ${shares[p]} of $total by $weight/$w", diff > -w && diff < w)
+            }
+        }
+    }
 }
