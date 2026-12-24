@@ -357,4 +357,8 @@
     <string name="settings_delete_needs_connection">Deleting needs a connection.</string>
     <string name="settings_delete_offline">The connection dropped. Nothing is lost; finish deleting when you\'re back online.</string>
     <string name="settings_delete_failed">Deleting didn\'t finish. Try again.</string>
+    <string name="add_discard_title">Discard this expense?</string>
+    <string name="add_discard_edit_title">Discard your changes?</string>
+    <string name="add_discard">Discard</string>
+    <string name="add_keep_editing">Keep editing</string>
 </resources>

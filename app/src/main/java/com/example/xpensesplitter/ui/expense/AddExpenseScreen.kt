@@ -1,5 +1,11 @@
 package com.example.xpensesplitter.ui.expense
 
+import androidx.navigationevent.compose.rememberNavigationEventState
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.NavigationEventInfo
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.example.xpensesplitter.ui.components.LocalAppSnackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.foundation.horizontalScroll
@@ -85,13 +91,36 @@ fun AddExpenseRoute(groupId: String, expenseId: String?, onClose: () -> Unit, on
     val vm = hiltViewModel<AddExpenseViewModel, AddExpenseViewModel.Factory>(
         creationCallback = { it.create(groupId, expenseId) },
     )
-    LaunchedEffect(vm) { vm.events.collect(onSaved) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(vm) {
+        vm.events.collect {
+            if (it is AddExpenseEvent.Saved) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            onSaved(it)
+        }
+    }
     AddExpenseScreen(vm, onClose)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddExpenseScreen(vm: AddExpenseViewModel, onClose: () -> Unit) {
+    var askDiscard by rememberSaveable { mutableStateOf(false) }
+    val close = { if (vm.hasChanges) askDiscard = true else onClose() }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = vm.hasChanges,
+        onBackCompleted = { askDiscard = true },
+    )
+    if (askDiscard) {
+        AlertDialog(
+            onDismissRequest = { askDiscard = false },
+            title = { Text(stringResource(if (vm.isEdit) R.string.add_discard_edit_title else R.string.add_discard_title)) },
+            confirmButton = {
+                TextButton(onClick = { askDiscard = false; onClose() }) { Text(stringResource(R.string.add_discard)) }
+            },
+            dismissButton = { TextButton(onClick = { askDiscard = false }) { Text(stringResource(R.string.add_keep_editing)) } },
+        )
+    }
     val bar = Xpense.colors.bar
     StatusBarIconsFor(bar.board)
     Scaffold(
@@ -102,7 +131,7 @@ private fun AddExpenseScreen(vm: AddExpenseViewModel, onClose: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(if (vm.isEdit) R.string.add_title_edit else R.string.add_title_new)) },
                 navigationIcon = {
-                    IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, stringResource(R.string.add_close)) }
+                    IconButton(onClick = close) { Icon(Icons.Outlined.Close, stringResource(R.string.add_close)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = bar.board,
@@ -158,7 +187,11 @@ private fun AddExpenseScreen(vm: AddExpenseViewModel, onClose: () -> Unit) {
                         modifier = Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
-                Button(onClick = vm::save, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                val haptics = LocalHapticFeedback.current
+                Button(onClick = {
+                    vm.save()
+                    if (vm.problem != null) haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(stringResource(if (vm.isEdit) R.string.add_save_changes else R.string.add_save))
                 }
             }

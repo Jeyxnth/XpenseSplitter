@@ -70,6 +70,10 @@ class AddExpenseViewModel @AssistedInject constructor(
     val isEdit get() = expenseId != null
     private var original: Expense? = null
     private var triedSave = false
+    private var startForm by mutableStateOf<ExpenseForm?>(null)
+
+    /** Something was typed or changed since the form opened, so leaving would lose it. */
+    val hasChanges get() = startForm != null && form != startForm
 
     private val _events = Channel<AddExpenseEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
@@ -96,6 +100,7 @@ class AddExpenseViewModel @AssistedInject constructor(
                 people = peopleFor(group, me, extra = ex.paidBy.keys + ex.shares.keys)
                 form = ExpenseFormLogic.fromExpense(ex)
             }
+            startForm = form
             loading = false
         }
     }

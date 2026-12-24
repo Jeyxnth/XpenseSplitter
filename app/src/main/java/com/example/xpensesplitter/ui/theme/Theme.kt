@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -235,12 +236,12 @@ fun XpenseTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable ()
         LocalXpenseType provides Type,
         LocalReducedMotion provides reduced,
     ) {
-        MaterialTheme(
-            colorScheme = if (dark) DarkScheme else LightScheme,
-            typography = AppTypography,
-            shapes = AppShapes,
-            content = content,
-        )
+        val scheme = if (dark) DarkScheme else LightScheme
+        MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes) {
+            // Screens sit on a transparent Scaffold over the patterned ground, and Material falls
+            // back to the inherited content colour there. Without this it is black in dark theme.
+            CompositionLocalProvider(LocalContentColor provides scheme.onBackground, content = content)
+        }
     }
 }
 

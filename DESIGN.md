@@ -132,12 +132,13 @@ Flat. Tonal elevation only: top bar level 0 on the board, level 2 when content s
 
 Quick, interruptible, and only where it explains a change.
 
-- **Screen changes:** Material shared axis X; 300ms enter / 250ms exit, emphasised decelerate. Predictive back scrubs it with the gesture.
+- **Screen changes:** Material shared axis X: the new screen slides 30dp in over 300ms (emphasised decelerate) and fades in after a 90ms wait while the old one fades out in 90ms and slides 30dp the other way over 250ms (emphasised accelerate). Back runs it mirrored, and predictive back scrubs it with the gesture.
 - **Board figure change:** when a balance changes while visible, the old figure slides 8dp up and fades as the new one comes in from 8dp below; 180ms, standard easing. On first appearance there is no animation.
 - **Repeated actions get none:** saving an expense, toggling people in a split, switching tabs (cross-fade 90ms only), opening a row.
-- **Press feedback:** Material ripple plus a scale to 0.97 on the FAB and board button, driven by a stiff spring (stiffness 1500, damping 1) so it follows the finger and releases instantly.
+- **Press feedback:** the painted plaque buttons (New group, Add expense, Share invite) press 3dp down into their hard shadow in 60ms and lift back in 140ms; everything else uses the Material ripple.
+- **Rows that leave or return** (an expense deleted or restored with Undo, a payment confirmed): the row fades over 150ms while its neighbours slide to close or open the gap on a medium-low spring.
 - **Sheets:** Material bottom-sheet springs, never custom bounces.
-- **Haptics:** `CONFIRM` when an expense is saved or a payment is recorded; `REJECT` when Save is pressed with an error. Nothing on scroll or selection.
+- **Haptics:** `Confirm` when an expense is saved, a payment is recorded or a payment is confirmed as received; `Reject` when Save is pressed with an error. Nothing on scroll or selection.
 - **Reduced motion:** when the system animator scale is 0 or "Remove animations" is on, every transition becomes an instant cut or a ≤100ms cross-fade; the board figure swaps without sliding.
 
 ## Components

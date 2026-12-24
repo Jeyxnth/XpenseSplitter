@@ -1,5 +1,9 @@
 package com.example.xpensesplitter.ui.settle
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -155,7 +159,15 @@ fun SettleUpRoute(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(vm) { vm.events.collect { if (it is SettleEvent.Recorded) onRecorded(it) } }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(vm) {
+        vm.events.collect {
+            if (it is SettleEvent.Recorded) {
+                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                onRecorded(it)
+            }
+        }
+    }
 
     SettleUpScreen(
         state = vm.amountField?.let { state.copy(amountText = it) } ?: state,
@@ -296,7 +308,12 @@ fun SettleUpScreen(
                             Note(stringResource(R.string.settle_no_upi_app, state.otherName))
                         }
                         Spacer(Modifier.height(16.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // Side by side while both labels fit on one line; stacked at large text sizes.
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 1 else 2,
+                        ) {
                             OutlinedButton(
                                 onClick = { onCopyUpi(upiId) },
                                 colors = solidOutlinedButtonColors(),

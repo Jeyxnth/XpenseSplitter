@@ -1,5 +1,10 @@
 package com.example.xpensesplitter.ui.components
 
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -186,3 +191,20 @@ fun StatusBarIconsFor(background: Color) {
         onDispose { }
     }
 }
+
+/**
+ * A row that leaves or comes back (deleted, restored with Undo, a payment confirmed) fades
+ * over 150ms while the rows around it slide to close or open the gap. Instant when the person
+ * turned animations off.
+ */
+@Composable
+fun LazyItemScope.rowMotion(): Modifier =
+    if (LocalReducedMotion.current) {
+        Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
+    } else {
+        Modifier.animateItem(
+            fadeInSpec = tween(150),
+            placementSpec = spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold),
+            fadeOutSpec = tween(150),
+        )
+    }

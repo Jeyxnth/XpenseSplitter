@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.ui.group
 
+import com.example.xpensesplitter.ui.components.rowMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -304,7 +305,9 @@ private fun LazyListScope.expensesTab(
     if (group.toConfirm.isNotEmpty()) {
         item(key = "confirm-h") { SectionHeader(stringResource(R.string.group_to_confirm_header)) }
         items(group.toConfirm, key = { "c-${it.id}" }) { row ->
-            ConfirmPaymentItem(row, onConfirm = { onConfirmPayment(row.id) }, onDecline = { onDeclinePayment(row) })
+            Box(rowMotion()) {
+                ConfirmPaymentItem(row, onConfirm = { onConfirmPayment(row.id) }, onDecline = { onDeclinePayment(row) })
+            }
         }
     }
     if (group.days.isEmpty()) {
@@ -330,10 +333,12 @@ private fun LazyListScope.expensesTab(
     group.days.forEach { day ->
         item(key = "d-${day.date}") { SectionHeader(dayLabel(day.date)) }
         items(day.rows, key = { it.id }) { row ->
-            when (row) {
-                is LedgerRow.ExpenseRow -> ExpenseRowItem(row, onClick = { onOpenExpense(row.id) })
-                is LedgerRow.PaymentRow -> PaymentRowItem(row, onRemove = { onRemovePayment(row.id) })
-                is LedgerRow.DeletedRow -> DeletedRowItem(row)
+            Box(rowMotion()) {
+                when (row) {
+                    is LedgerRow.ExpenseRow -> ExpenseRowItem(row, onClick = { onOpenExpense(row.id) })
+                    is LedgerRow.PaymentRow -> PaymentRowItem(row, onRemove = { onRemovePayment(row.id) })
+                    is LedgerRow.DeletedRow -> DeletedRowItem(row)
+                }
             }
         }
     }

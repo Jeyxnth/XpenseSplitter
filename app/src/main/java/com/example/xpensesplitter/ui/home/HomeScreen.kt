@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.ui.home
 
+import com.example.xpensesplitter.ui.components.rowMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -201,8 +202,10 @@ fun HomeScreen(
                 } else {
                     item(key = "header") { SectionHeader(stringResource(R.string.home_groups_header)) }
                     items(c.groups, key = { it.id }) { g ->
-                        GroupRow(g, onClick = { onOpenGroup(g.id) })
-                        HorizontalDivider(Modifier.padding(start = 72.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        Column(rowMotion()) {
+                            GroupRow(g, onClick = { onOpenGroup(g.id) })
+                            HorizontalDivider(Modifier.padding(start = 72.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        }
                     }
                 }
             }

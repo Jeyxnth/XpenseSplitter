@@ -1,5 +1,7 @@
 package com.example.xpensesplitter.ui.nav
 
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.runtime.CompositionLocalProvider
 import com.example.xpensesplitter.ui.components.LocalAppSnackbar
 import kotlinx.coroutines.withTimeoutOrNull
@@ -50,6 +52,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.compose.ui.platform.LocalDensity
+import com.example.xpensesplitter.ui.theme.LocalReducedMotion
 import com.example.xpensesplitter.R
 import com.example.xpensesplitter.domain.Money
 import com.example.xpensesplitter.domain.repository.DataError
@@ -121,10 +125,16 @@ fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinC
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 
+    val density = LocalDensity.current
+    val reduced = LocalReducedMotion.current
+    val transitions = remember(density, reduced) { ScreenTransitions(density, reduced) }
     CompositionLocalProvider(LocalAppSnackbar provides snackbar) {
         NavDisplay(
             backStack = backStack,
             onBack = { back() },
+            transitionSpec = transitions.push(),
+            popTransitionSpec = transitions.pop(),
+            predictivePopTransitionSpec = transitions.predictivePop(),
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
@@ -281,6 +291,7 @@ private fun NewGroupDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
 
 @Composable
 private fun GroupRoute(key: GroupKey, snackbar: SnackbarHostState, backStack: NavBackStack<NavKey>, onBack: () -> Unit) {
+    val haptics = LocalHapticFeedback.current
     val vm = hiltViewModel<GroupViewModel, GroupViewModel.Factory>(
         key = key.groupId,
         creationCallback = { it.create(key.groupId) },
@@ -315,7 +326,10 @@ private fun GroupRoute(key: GroupKey, snackbar: SnackbarHostState, backStack: Na
         onInvite = { backStack.add(InviteKey(key.groupId)) },
         onSettings = { backStack.add(GroupSettingsKey(key.groupId)) },
         onRetry = vm::retry,
-        onConfirmPayment = vm::confirmPayment,
+        onConfirmPayment = { id ->
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            vm.confirmPayment(id)
+        },
         onDeclinePayment = vm::declinePayment,
         onRemovePayment = vm::removePayment,
         startOnBalances = key.balances,
