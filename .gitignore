@@ -15,3 +15,10 @@
 /.idea
 /google-services.json
 google-services.json
+
+# Kotlin / tooling
+.kotlin/
+node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
