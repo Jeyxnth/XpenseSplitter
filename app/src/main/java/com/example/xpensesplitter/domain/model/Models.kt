@@ -95,9 +95,14 @@ data class Expense(
     val createdAt: Instant?,
     val updatedAt: Instant?,
     val hasPendingWrites: Boolean = false,
+    /** How many times it has been edited; each edit has an entry in the group's activity log. */
+    val editCount: Int = 0,
 ) {
     fun toLedger() = LedgerExpense(paidBy = paidBy, shares = shares)
 }
+
+/** A payment the payer records waits for the receiver; one the receiver records counts at once. */
+enum class SettlementStatus { PENDING, CONFIRMED, DECLINED }
 
 data class Settlement(
     val id: String,
@@ -107,9 +112,17 @@ data class Settlement(
     val createdBy: String,
     val createdAt: Instant?,
     val hasPendingWrites: Boolean = false,
+    val status: SettlementStatus = SettlementStatus.CONFIRMED,
+    val respondedAt: Instant? = null,
 ) {
+    /** Only confirmed payments change balances. */
+    val counts: Boolean get() = status == SettlementStatus.CONFIRMED
+
     fun toLedger() = LedgerSettlement(fromUid, toUid, amountPaise)
 }
+
+/** The payments that count towards balances, ready for the ledger. */
+fun List<Settlement>.countedLedger() = filter { it.counts }.map { it.toLedger() }
 
 data class InvitePreview(
     val code: String,

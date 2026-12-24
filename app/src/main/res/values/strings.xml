@@ -150,4 +150,22 @@
     <string name="settle_unavailable">This payment isn\'t available any more. The person may have left the group.</string>
     <string name="settle_recorded_paid">Recorded: you paid %1$s %2$s</string>
     <string name="settle_recorded_received">Recorded: %1$s paid you %2$s</string>
+
+    <!-- Payment confirmations and the activity log -->
+    <string name="group_to_confirm_header">Waiting for you to confirm</string>
+    <string name="payment_says_paid">%1$s says they paid you</string>
+    <string name="payment_got_it">Got it</string>
+    <string name="payment_didnt_get">I didn\'t get this</string>
+    <string name="payment_waiting">Waiting for %1$s to confirm</string>
+    <string name="payment_declined">%1$s didn\'t get this payment</string>
+    <string name="payment_cancel">Cancel payment</string>
+    <string name="payment_remove">Remove</string>
+    <string name="decline_title">Didn\'t get this payment?</string>
+    <string name="decline_body">%1$s will see that you didn\'t get %2$s, and the balances stay as they are. You can sort it out together and record it again.</string>
+    <string name="decline_confirm">I didn\'t get it</string>
+    <string name="expense_edited">edited</string>
+    <string name="deleted_row">%1$s deleted %2$s</string>
+    <string name="settle_pending_note">%1$s you paid is waiting for %2$s to confirm.</string>
+    <string name="settle_confirm_waits">%1$s will be asked to confirm it before the balance changes.</string>
+    <string name="settle_sent_to_confirm">Sent to %1$s to confirm</string>
 </resources>

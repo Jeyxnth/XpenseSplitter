@@ -82,6 +82,15 @@ import com.example.xpensesplitter.ui.theme.Paint
 import com.example.xpensesplitter.ui.theme.Xpense
 import com.example.xpensesplitter.ui.theme.paintNameFor
 import kotlin.math.abs
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import com.example.xpensesplitter.domain.model.SettlementStatus
+import com.example.xpensesplitter.ui.components.solidOutlinedButtonColors
 
 sealed interface GroupScreenState {
     data object Loading : GroupScreenState
@@ -105,8 +114,12 @@ fun GroupScreen(
     onInvite: () -> Unit,
     onSettings: () -> Unit,
     onRetry: () -> Unit,
+    onConfirmPayment: (String) -> Unit = {},
+    onDeclinePayment: (String) -> Unit = {},
+    onRemovePayment: (String) -> Unit = {},
     startOnBalances: Boolean = false,
 ) {
+    var declining by remember { mutableStateOf<LedgerRow.PaymentRow?>(null) }
     val group = (state as? GroupScreenState.Ready)?.group
     val paintName = paintNameFor(group?.id ?: "")
     val paint = Xpense.colors.paint(paintName)
@@ -116,7 +129,7 @@ fun GroupScreen(
     var tab by rememberSaveable { mutableStateOf(if (startOnBalances) GroupTab.BALANCES else GroupTab.EXPENSES) }
     var menu by remember { mutableStateOf(false) }
 
-    StatusBarIconsFor(if (scrolled) MaterialTheme.colorScheme.surfaceContainer else bar.board)
+    StatusBarIconsFor(bar.board)
     Scaffold(
         modifier = Modifier.screenGround(),
         containerColor = Color.Transparent,
@@ -152,10 +165,10 @@ fun GroupScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (scrolled) MaterialTheme.colorScheme.surfaceContainer else bar.board,
-                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                        navigationIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else bar.ink,
-                        actionIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else bar.ink,
+                        containerColor = bar.board,
+                        titleContentColor = bar.ink,
+                        navigationIconContentColor = bar.ink,
+                        actionIconContentColor = bar.ink,
                     ),
                 )
                 OfflineBar(offline)
@@ -197,12 +210,35 @@ fun GroupScreen(
                     }
                 }
                 when (tab) {
-                    GroupTab.EXPENSES -> expensesTab(state.group, onAddExpense, onInvite, onOpenExpense)
+                    GroupTab.EXPENSES -> expensesTab(
+                        state.group, onAddExpense, onInvite, onOpenExpense,
+                        onConfirmPayment = onConfirmPayment,
+                        onDeclinePayment = { declining = it },
+                        onRemovePayment = onRemovePayment,
+                    )
                     GroupTab.BALANCES -> balancesTab(state.group, onPayment)
                 }
             }
         }
     }
+    declining?.let { row ->
+        DeclineDialog(
+            row,
+            onDecline = { onDeclinePayment(row.id); declining = null },
+            onDismiss = { declining = null },
+        )
+    }
+}
+
+@Composable
+private fun DeclineDialog(row: LedgerRow.PaymentRow, onDecline: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.decline_title)) },
+        text = { Text(stringResource(R.string.decline_body, row.fromRealName, Money.format(row.amountPaise))) },
+        confirmButton = { TextButton(onClick = onDecline) { Text(stringResource(R.string.decline_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settle_cancel)) } },
+    )
 }
 
 @Composable
@@ -261,7 +297,16 @@ private fun LazyListScope.expensesTab(
     onAddExpense: () -> Unit,
     onInvite: () -> Unit,
     onOpenExpense: (String) -> Unit,
+    onConfirmPayment: (String) -> Unit,
+    onDeclinePayment: (LedgerRow.PaymentRow) -> Unit,
+    onRemovePayment: (String) -> Unit,
 ) {
+    if (group.toConfirm.isNotEmpty()) {
+        item(key = "confirm-h") { SectionHeader(stringResource(R.string.group_to_confirm_header)) }
+        items(group.toConfirm, key = { "c-${it.id}" }) { row ->
+            ConfirmPaymentItem(row, onConfirm = { onConfirmPayment(row.id) }, onDecline = { onDeclinePayment(row) })
+        }
+    }
     if (group.days.isEmpty()) {
         item(key = "empty") {
             if (group.isJustMe) {
@@ -287,7 +332,8 @@ private fun LazyListScope.expensesTab(
         items(day.rows, key = { it.id }) { row ->
             when (row) {
                 is LedgerRow.ExpenseRow -> ExpenseRowItem(row, onClick = { onOpenExpense(row.id) })
-                is LedgerRow.PaymentRow -> PaymentRowItem(row)
+                is LedgerRow.PaymentRow -> PaymentRowItem(row, onRemove = { onRemovePayment(row.id) })
+                is LedgerRow.DeletedRow -> DeletedRowItem(row)
             }
         }
     }
@@ -343,12 +389,18 @@ private fun ExpenseRowItem(row: LedgerRow.ExpenseRow, onClick: () -> Unit) {
     }
     val large = LocalDensity.current.fontScale >= 1.5f
     RowShell(
-        spoken = "${row.title}. $paidLine. $effectText" + if (row.pending) ". " + stringResource(R.string.not_synced) else "",
+        spoken = "${row.title}. $paidLine. $effectText" +
+            (if (row.edited) ". " + stringResource(R.string.expense_edited) else "") +
+            if (row.pending) ". " + stringResource(R.string.not_synced) else "",
         onClick = onClick,
         leading = { Icon(row.category.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         middle = {
             Text(row.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(paidLine, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                if (row.edited) paidLine + " · " + stringResource(R.string.expense_edited) else paidLine,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         },
         trailing = {
             Column(horizontalAlignment = if (large) Alignment.Start else Alignment.End) {
@@ -360,20 +412,105 @@ private fun ExpenseRowItem(row: LedgerRow.ExpenseRow, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PaymentRowItem(row: LedgerRow.PaymentRow) {
+private fun PaymentRowItem(row: LedgerRow.PaymentRow, onRemove: () -> Unit) {
     val title = stringResource(R.string.group_settlement, row.fromName, row.toName)
+    val statusLine = when (row.status) {
+        SettlementStatus.PENDING -> stringResource(R.string.payment_waiting, row.toRealName)
+        SettlementStatus.DECLINED -> stringResource(R.string.payment_declined, row.toRealName)
+        SettlementStatus.CONFIRMED -> null
+    }
+    val action = when {
+        !row.fromIsMe -> null
+        row.status == SettlementStatus.PENDING -> stringResource(R.string.payment_cancel)
+        row.status == SettlementStatus.DECLINED -> stringResource(R.string.payment_remove)
+        else -> null
+    }
+    // Not yet counted: the amount reads quieter and struck through when declined.
+    val amountColor = if (row.status == SettlementStatus.CONFIRMED) MaterialTheme.colorScheme.onSurfaceVariant
+    else MaterialTheme.colorScheme.outline
     RowShell(
-        spoken = "$title ${Money.format(row.amountPaise)}" + if (row.pending) ". " + stringResource(R.string.not_synced) else "",
+        spoken = "$title ${Money.format(row.amountPaise)}" + (statusLine?.let { ". $it" } ?: "") +
+            if (row.pending) ". " + stringResource(R.string.not_synced) else "",
         onClick = null,
         leading = { Icon(Icons.Outlined.Payments, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
         middle = {
             Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (statusLine != null) {
+                Text(statusLine, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (action != null) {
+                TextButton(onClick = onRemove, contentPadding = PaddingValues(horizontal = 0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(action)
+                }
+            }
         },
         trailing = {
             Column(horizontalAlignment = Alignment.End) {
-                Text(Money.format(row.amountPaise), style = Xpense.type.amountRow, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    Money.format(row.amountPaise),
+                    style = Xpense.type.amountRow.copy(
+                        textDecoration = if (row.status == SettlementStatus.DECLINED) TextDecoration.LineThrough else null,
+                    ),
+                    color = amountColor,
+                )
                 if (row.pending) NotSyncedMark()
             }
+        },
+    )
+}
+
+/** Someone says they paid me: two plain answers, both easy to reach with a thumb. */
+@Composable
+private fun ConfirmPaymentItem(row: LedgerRow.PaymentRow, onConfirm: () -> Unit, onDecline: () -> Unit) {
+    val title = stringResource(R.string.payment_says_paid, row.fromRealName)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
+            .padding(16.dp),
+    ) {
+        Row(
+            Modifier.semantics(mergeDescendants = true) { },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Outlined.Payments, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(16.dp))
+            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            Text(Money.format(row.amountPaise), style = Xpense.type.amountRow)
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(
+                onClick = onDecline,
+                colors = solidOutlinedButtonColors(),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.payment_didnt_get), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Button(onClick = onConfirm, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.payment_got_it))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeletedRowItem(row: LedgerRow.DeletedRow) {
+    val title = stringResource(R.string.deleted_row, row.byName, row.title)
+    val amount = Money.format(row.amountPaise)
+    RowShell(
+        spoken = "$title. $amount",
+        onClick = null,
+        leading = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.outline) },
+        middle = {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        },
+        trailing = {
+            Text(
+                amount,
+                style = Xpense.type.amountRow.copy(textDecoration = TextDecoration.LineThrough),
+                color = MaterialTheme.colorScheme.outline,
+            )
         },
     )
 }

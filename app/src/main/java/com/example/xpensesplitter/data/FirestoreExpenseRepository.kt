@@ -2,7 +2,13 @@ package com.example.xpensesplitter.data
 
 import com.example.xpensesplitter.di.ApplicationScope
 import com.example.xpensesplitter.domain.model.Expense
+import com.example.xpensesplitter.domain.model.ExpenseActivity
 import com.example.xpensesplitter.domain.model.ExpenseDraft
+import com.example.xpensesplitter.domain.repository.DataError
+import com.google.firebase.firestore.DocumentReference
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.Source
+import kotlinx.coroutines.tasks.await
 import com.example.xpensesplitter.domain.model.Settlement
 import com.example.xpensesplitter.domain.repository.ExpenseRepository
 import com.example.xpensesplitter.domain.repository.Live
@@ -32,6 +38,7 @@ class FirestoreExpenseRepository @Inject constructor(
 
     private fun expenses(groupId: String) = db.collection(Col.GROUPS).document(groupId).collection(Col.EXPENSES)
     private fun settlements(groupId: String) = db.collection(Col.GROUPS).document(groupId).collection(Col.SETTLEMENTS)
+    private fun activity(groupId: String) = db.collection(Col.GROUPS).document(groupId).collection(Col.ACTIVITY)
 
     private val _pendingDeletes = MutableStateFlow<Set<String>>(emptySet())
     override val pendingDeletes: StateFlow<Set<String>> = _pendingDeletes.asStateFlow()
@@ -77,17 +84,60 @@ class FirestoreExpenseRepository @Inject constructor(
         return ref.id
     }
 
-    override fun updateExpense(groupId: String, expenseId: String, draft: ExpenseDraft) {
-        failures.watch(WriteKind.EXPENSE, expenses(groupId).document(expenseId).update(draft.toFields()))
+    /** The expense as this device knows it: the local cache first, so edits work offline. */
+    private suspend fun current(ref: DocumentReference): DocumentSnapshot? =
+        runCatching { ref.get(Source.CACHE).await() }.getOrNull()?.takeIf { it.exists() }
+            ?: runCatching { ref.get(Source.SERVER).await() }.getOrNull()?.takeIf { it.exists() }
+
+    override fun updateExpense(groupId: String, uid: String, expenseId: String, draft: ExpenseDraft) {
+        val ref = expenses(groupId).document(expenseId)
+        scope.launch {
+            val doc = current(ref) ?: return@launch failures.report(WriteKind.EXPENSE, DataError.NOT_FOUND)
+            val editCount = (doc.getLong("editCount") ?: 0L) + 1
+            val fields = draft.toFields() + ("editCount" to editCount)
+            val after = fields.filterKeys { it in SNAPSHOT_FIELDS }
+            val batch = db.batch()
+            batch.update(ref, fields)
+            batch.set(
+                activity(groupId).document("${expenseId}_e$editCount"),
+                mapOf(
+                    "type" to "edit",
+                    "expenseId" to expenseId,
+                    "by" to uid,
+                    "at" to FieldValue.serverTimestamp(),
+                    "before" to doc.rawExpenseSnapshot(),
+                    "after" to after,
+                ),
+            )
+            failures.watch(WriteKind.EXPENSE, batch.commit())
+        }
     }
 
-    override fun scheduleDelete(groupId: String, expenseId: String) {
+    override fun scheduleDelete(groupId: String, uid: String, expenseId: String) {
         _pendingDeletes.update { it + expenseId }
         deleteJobs.remove(expenseId)?.cancel()
         deleteJobs[expenseId] = scope.launch {
             delay(UNDO_WINDOW_MS)
             deleteJobs.remove(expenseId)
-            failures.watch(WriteKind.EXPENSE, expenses(groupId).document(expenseId).delete())
+            val ref = expenses(groupId).document(expenseId)
+            val doc = current(ref)
+            if (doc == null) {
+                failures.report(WriteKind.EXPENSE, DataError.NOT_FOUND)
+            } else {
+                val batch = db.batch()
+                batch.delete(ref)
+                batch.set(
+                    activity(groupId).document("${expenseId}_del"),
+                    mapOf(
+                        "type" to "delete",
+                        "expenseId" to expenseId,
+                        "by" to uid,
+                        "at" to FieldValue.serverTimestamp(),
+                        "before" to doc.rawExpenseSnapshot(),
+                    ),
+                )
+                failures.watch(WriteKind.EXPENSE, batch.commit())
+            }
             // Keep it hidden until the listener drops it, so it doesn't flash back.
             delay(2_000)
             _pendingDeletes.update { it - expenseId }
@@ -110,17 +160,38 @@ class FirestoreExpenseRepository @Inject constructor(
                     "amountPaise" to amountPaise,
                     "createdBy" to uid,
                     "createdAt" to FieldValue.serverTimestamp(),
+                    "status" to if (uid == toUid) "confirmed" else "pending",
                 ),
             ),
         )
         return ref.id
     }
 
+    override fun respondToSettlement(groupId: String, settlementId: String, confirmed: Boolean) {
+        failures.watch(
+            WriteKind.SETTLEMENT,
+            settlements(groupId).document(settlementId).update(
+                mapOf(
+                    "status" to if (confirmed) "confirmed" else "declined",
+                    "respondedAt" to FieldValue.serverTimestamp(),
+                ),
+            ),
+        )
+    }
+
+    override fun observeActivity(groupId: String): Flow<Live<List<ExpenseActivity>>> =
+        activity(groupId)
+            .orderBy("at", Query.Direction.DESCENDING)
+            .liveList { it.toActivity() }
+
     override fun deleteSettlement(groupId: String, settlementId: String) {
         failures.watch(WriteKind.SETTLEMENT, settlements(groupId).document(settlementId).delete())
     }
 
     companion object {
+        /** Must match snap() in firestore.rules. */
+        private val SNAPSHOT_FIELDS = setOf("title", "amountPaise", "paidBy", "shares", "splitType", "category", "note", "date")
+
         /** Matches the snackbar's long duration closely enough; the snackbar is the visible timer. */
         const val UNDO_WINDOW_MS = 6_000L
     }

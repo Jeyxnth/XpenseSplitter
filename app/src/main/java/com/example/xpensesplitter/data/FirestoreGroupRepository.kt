@@ -151,8 +151,12 @@ class FirestoreGroupRepository @Inject constructor(
         return try {
             // Children first, group last: if this stops halfway the group still exists
             // and the creator can run it again. Each pass re-reads from the server.
+            // Marking it first lets the rules allow clearing the activity log and
+            // deleting expenses without logging each one. Safe to repeat on a retry.
+            ref.update("deleting", true).await()
             deleteAll(ref.collection(Col.EXPENSES))
             deleteAll(ref.collection(Col.SETTLEMENTS))
+            deleteAll(ref.collection(Col.ACTIVITY))
             if (group.inviteCode.isNotEmpty()) {
                 val invite = db.collection(Col.INVITES).document(group.inviteCode)
                 if (invite.get(Source.SERVER).await().exists()) invite.delete().await()

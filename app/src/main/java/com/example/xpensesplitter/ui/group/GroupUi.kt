@@ -6,7 +6,11 @@ import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Category
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.Group
+import com.example.xpensesplitter.domain.model.ActivityType
+import com.example.xpensesplitter.domain.model.ExpenseActivity
 import com.example.xpensesplitter.domain.model.Settlement
+import com.example.xpensesplitter.domain.model.SettlementStatus
+import com.example.xpensesplitter.domain.model.countedLedger
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -34,6 +38,7 @@ sealed interface LedgerRow {
         /** paid − share for me; null when I'm not involved. */
         val myEffectPaise: Long?,
         override val pending: Boolean,
+        val edited: Boolean = false,
     ) : LedgerRow
 
     data class PaymentRow(
@@ -43,6 +48,21 @@ sealed interface LedgerRow {
         val amountPaise: Long,
         val involvesMe: Boolean,
         override val pending: Boolean,
+        val status: SettlementStatus = SettlementStatus.CONFIRMED,
+        val fromIsMe: Boolean = false,
+        val toIsMe: Boolean = false,
+        /** The payer's and receiver's own names, for "Waiting for Kabir" even when a name reads "You". */
+        val fromRealName: String = fromName,
+        val toRealName: String = toName,
+    ) : LedgerRow
+
+    /** An expense someone deleted, kept visible so nothing disappears silently. */
+    data class DeletedRow(
+        override val id: String,
+        val title: String,
+        val amountPaise: Long,
+        val byName: String,
+        override val pending: Boolean = false,
     ) : LedgerRow
 }
 
@@ -82,6 +102,8 @@ data class GroupUi(
     val members: List<MemberBalanceUi>,
     val suggestions: List<PaymentUi>,
     val hasPending: Boolean,
+    /** Payments others say they made to me, waiting for my answer. */
+    val toConfirm: List<LedgerRow.PaymentRow> = emptyList(),
 )
 
 /** Pure mapping from the domain to what the Group screen shows. */
@@ -95,10 +117,11 @@ object GroupMapper {
         you: String,
         youLower: String,
         zone: ZoneId = ZoneId.systemDefault(),
+        activity: List<ExpenseActivity> = emptyList(),
     ): GroupUi {
         val balances = BalanceCalculator.balances(
             expenses.map { it.toLedger() },
-            settlements.map { it.toLedger() },
+            settlements.countedLedger(),
             group.memberIds.toSet(),
         )
         val plan = SettlementPlanner.suggest(balances)
@@ -127,9 +150,10 @@ object GroupMapper {
                 amountPaise = e.amountPaise,
                 myEffectPaise = if (involved) (e.paidBy[me] ?: 0L) - (e.shares[me] ?: 0L) else null,
                 pending = e.hasPendingWrites,
+                edited = e.editCount > 0,
             )
         }
-        val paymentRows = settlements.map { s ->
+        val allPayments = settlements.map { s ->
             val day = s.createdAt?.atZone(zone)?.toLocalDate() ?: LocalDate.now(zone)
             day to LedgerRow.PaymentRow(
                 id = s.id,
@@ -138,9 +162,24 @@ object GroupMapper {
                 amountPaise = s.amountPaise,
                 involvesMe = s.fromUid == me || s.toUid == me,
                 pending = s.hasPendingWrites,
+                status = s.status,
+                fromIsMe = s.fromUid == me,
+                toIsMe = s.toUid == me,
+                fromRealName = group.nameOf(s.fromUid),
+                toRealName = group.nameOf(s.toUid),
             )
         }
-        val days = (expenseRows + paymentRows)
+        val (toConfirm, paymentRows) = allPayments.partition { (_, p) -> p.toIsMe && p.status == SettlementStatus.PENDING }
+        val deletedRows = activity.filter { it.type == ActivityType.DELETE }.map { a ->
+            val day = a.at?.atZone(zone)?.toLocalDate() ?: LocalDate.now(zone)
+            day to LedgerRow.DeletedRow(
+                id = a.id,
+                title = a.before.title,
+                amountPaise = a.before.amountPaise,
+                byName = name(a.byUid),
+            )
+        }
+        val days = (expenseRows + paymentRows + deletedRows)
             .groupBy({ it.first }, { it.second })
             .toSortedMap(compareByDescending { it })
             .map { (date, rows) -> DaySection(date, rows) }
@@ -187,6 +226,7 @@ object GroupMapper {
             members = members,
             suggestions = suggestions,
             hasPending = group.hasPendingWrites || expenses.any { it.hasPendingWrites } || settlements.any { it.hasPendingWrites },
+            toConfirm = toConfirm.map { it.second },
         )
     }
 }

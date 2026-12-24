@@ -10,6 +10,11 @@ rules_version = '2';
 //   * that shares and paidBy each add up to amountPaise (rules cannot sum a map),
 //   * that every individual share/payment value is a positive int,
 //   * that a member's balance is zero before they leave or are removed.
+//
+// Tamper evidence: a payment someone says they made counts only once the receiver
+// confirms it, and every expense edit or delete must come with an activity entry whose
+// before/after snapshots match the real document. Activity entries can't be edited or
+// removed, except while the group's creator is deleting the whole group.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -70,6 +75,11 @@ service cloud.firestore {
 
     function isMemberOf(data) {
       return signedIn() && data.memberIds is list && uid() in data.memberIds;
+    }
+
+    // The creator has started deleting the group: children may go without activity entries.
+    function isBeingDeletedBy(data) {
+      return data.get('deleting', false) == true && data.createdBy == uid();
     }
 
     // ---------- users ----------
@@ -165,6 +175,13 @@ service cloud.firestore {
           && request.resource.data.memberIds.size() == resource.data.memberIds.size() - 1
         )
         ||
+        // creator marks the group as being deleted (first step of a retry-safe delete)
+        (
+          changed().hasOnly(['deleting'])
+          && uid() == resource.data.createdBy
+          && request.resource.data.deleting == true
+        )
+        ||
         // creator removes someone else
         (
           changed().hasOnly(['memberIds'])
@@ -198,7 +215,7 @@ service cloud.firestore {
 
         function validExpense(d, allowedUids) {
           return d.keys().hasOnly(['title', 'amountPaise', 'paidBy', 'shares', 'splitType', 'category',
-                                   'note', 'date', 'createdBy', 'createdAt', 'updatedAt'])
+                                   'note', 'date', 'createdBy', 'createdAt', 'updatedAt', 'editCount'])
             && d.keys().hasAll(['title', 'amountPaise', 'paidBy', 'shares', 'splitType', 'date',
                                 'createdBy', 'createdAt', 'updatedAt'])
             && isString(d.title, 1, 80)
@@ -211,7 +228,12 @@ service cloud.firestore {
             && isOptionalString(d.get('category', null), 30)
             && isOptionalString(d.get('note', null), 500)
             && d.date is timestamp
+            && d.get('editCount', 0) is int
             && d.updatedAt == request.time;
+        }
+
+        function activityPath(id) {
+          return /databases/$(database)/documents/groups/$(groupId)/activity/$(id);
         }
 
         allow read: if isMemberOf(groupData(groupId));
@@ -220,6 +242,7 @@ service cloud.firestore {
         allow create: if isMemberOf(groupData(groupId))
           && request.resource.data.createdBy == uid()
           && request.resource.data.createdAt == request.time
+          && request.resource.data.get('editCount', 0) == 0
           && validExpense(request.resource.data, groupData(groupId).memberIds);
 
         // Edits may still name people who have since left (anyone in the members map).
@@ -227,10 +250,76 @@ service cloud.firestore {
           && (resource.data.createdBy == uid() || groupData(groupId).createdBy == uid())
           && request.resource.data.createdBy == resource.data.createdBy
           && request.resource.data.createdAt == resource.data.createdAt
-          && validExpense(request.resource.data, groupData(groupId).members.keys());
+          && validExpense(request.resource.data, groupData(groupId).members.keys())
+          // Every edit is numbered and logged in the same batch.
+          && request.resource.data.editCount == resource.data.get('editCount', 0) + 1
+          && existsAfter(activityPath(expenseId + '_e' + string(request.resource.data.editCount)));
 
+        // A delete is logged in the same batch, unless the whole group is being deleted.
         allow delete: if isMemberOf(groupData(groupId))
-          && (resource.data.createdBy == uid() || groupData(groupId).createdBy == uid());
+          && (
+            ((resource.data.createdBy == uid() || groupData(groupId).createdBy == uid())
+              && existsAfter(activityPath(expenseId + '_del')))
+            || isBeingDeletedBy(groupData(groupId))
+          );
+      }
+
+      // ---------- activity (expense edits and deletes) ----------
+
+      match /activity/{activityId} {
+
+        // The fields of an expense that matter for who owes what.
+        function snap(d) {
+          return {
+            'title': d.title,
+            'amountPaise': d.amountPaise,
+            'paidBy': d.paidBy,
+            'shares': d.shares,
+            'splitType': d.splitType,
+            'category': d.get('category', null),
+            'note': d.get('note', null),
+            'date': d.date
+          };
+        }
+
+        function expensePath(id) {
+          return /databases/$(database)/documents/groups/$(groupId)/expenses/$(id);
+        }
+
+        allow read: if isMemberOf(groupData(groupId));
+
+        allow create: if isMemberOf(groupData(groupId))
+          && request.resource.data.by == uid()
+          && request.resource.data.at == request.time
+          && request.resource.data.expenseId is string
+          && (
+            // An edit: the snapshots must be the expense before and after this batch.
+            (
+              request.resource.data.type == 'edit'
+              && request.resource.data.keys().hasOnly(['type', 'expenseId', 'by', 'at', 'before', 'after'])
+              && request.resource.data.keys().hasAll(['type', 'expenseId', 'by', 'at', 'before', 'after'])
+              && exists(expensePath(request.resource.data.expenseId))
+              && getAfter(expensePath(request.resource.data.expenseId)).data.updatedAt == request.time
+              && activityId == request.resource.data.expenseId + '_e'
+                   + string(getAfter(expensePath(request.resource.data.expenseId)).data.editCount)
+              && request.resource.data.before == snap(get(expensePath(request.resource.data.expenseId)).data)
+              && request.resource.data.after == snap(getAfter(expensePath(request.resource.data.expenseId)).data)
+            )
+            ||
+            // A delete: the snapshot must be the expense this batch removes.
+            (
+              request.resource.data.type == 'delete'
+              && request.resource.data.keys().hasOnly(['type', 'expenseId', 'by', 'at', 'before'])
+              && request.resource.data.keys().hasAll(['type', 'expenseId', 'by', 'at', 'before'])
+              && activityId == request.resource.data.expenseId + '_del'
+              && exists(expensePath(request.resource.data.expenseId))
+              && !existsAfter(expensePath(request.resource.data.expenseId))
+              && request.resource.data.before == snap(get(expensePath(request.resource.data.expenseId)).data)
+            )
+          );
+
+        allow update: if false;
+        allow delete: if isBeingDeletedBy(groupData(groupId));
       }
 
       // ---------- settlements ----------
@@ -238,10 +327,16 @@ service cloud.firestore {
       match /settlements/{settlementId} {
         allow read: if isMemberOf(groupData(groupId));
 
-        // Recorded by one of the two people involved, both current members.
+        // Recorded by one of the two people involved, both current members. A payment the
+        // payer records starts as pending and counts only once the receiver confirms it;
+        // one the receiver records counts at once.
         allow create: if isMemberOf(groupData(groupId))
-          && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'amountPaise', 'createdBy', 'createdAt'])
-          && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'amountPaise', 'createdBy', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'amountPaise', 'createdBy', 'createdAt', 'status'])
+          && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'amountPaise', 'createdBy', 'createdAt', 'status'])
+          && (
+            (uid() == request.resource.data.fromUid && request.resource.data.status == 'pending')
+            || (uid() == request.resource.data.toUid && request.resource.data.status == 'confirmed')
+          )
           && request.resource.data.createdBy == uid()
           && uid() in [request.resource.data.fromUid, request.resource.data.toUid]
           && request.resource.data.fromUid != request.resource.data.toUid
@@ -250,10 +345,18 @@ service cloud.firestore {
           && validAmount(request.resource.data.amountPaise)
           && request.resource.data.createdAt == request.time;
 
-        allow update: if false;
+        // Only the receiver answers a pending payment, once: confirmed or declined.
+        allow update: if isMemberOf(groupData(groupId))
+          && uid() == resource.data.toUid
+          && resource.data.get('status', 'confirmed') == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+          && request.resource.data.status in ['confirmed', 'declined']
+          && request.resource.data.respondedAt == request.time;
 
+        // Only the payer can remove a payment (it can only raise what they owe), or the
+        // creator while deleting the whole group.
         allow delete: if isMemberOf(groupData(groupId))
-          && (resource.data.createdBy == uid() || groupData(groupId).createdBy == uid());
+          && (uid() == resource.data.fromUid || isBeingDeletedBy(groupData(groupId)));
       }
     }
   }

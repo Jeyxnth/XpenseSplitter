@@ -51,3 +51,9 @@
 - Why: patterned avatars and pink trim read as busy; the offset shade on plaque lettering looked like a rendering glitch; the bar needed a colour of its own that is not Material's default.
 - Rejected: patterned avatars (flower, sun, star, paisley, moon); partner-coloured top bars per board; offset drop shade on plaque text.
 - Rests on: designer feedback on the revision-2 screenshots.
+
+## 2026-12-24 · Payments count only once the receiver confirms; expense edits and deletes are logged
+- Decided by: the designer
+- Why: people can enter wrong amounts or claim a payment they didn't make. Bank SMS can't be read (Play policy, privacy, spoofable) and UPI apps give no proof for person-to-person payments, so the check is social and enforced by the server.
+- Rejected: reading SMS; trusting the UPI app's response; a UPI reference number field (left out for now).
+- Rests on: firestore.rules (settlements status, activity log with before/after snapshots checked against the real document).

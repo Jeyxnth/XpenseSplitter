@@ -11,7 +11,12 @@ import com.example.xpensesplitter.domain.model.Category
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.Group
 import com.example.xpensesplitter.domain.model.Member
+import com.example.xpensesplitter.domain.model.ActivityType
+import com.example.xpensesplitter.domain.model.ExpenseActivity
+import com.example.xpensesplitter.domain.model.ExpenseSnapshot
 import com.example.xpensesplitter.domain.model.Settlement
+import com.example.xpensesplitter.domain.model.SettlementStatus
+import com.example.xpensesplitter.domain.model.countedLedger
 import com.example.xpensesplitter.ui.home.GroupSummary
 import java.time.Instant
 import java.time.LocalDate
@@ -59,7 +64,7 @@ object SampleData {
     private val everyone = listOf("u-asha", ME, "u-rahul", "u-kabir")
 
     val goaExpenses = listOf(
-        equal("e1", "Fish thali at Ritz Classic", Category.FOOD, "u-asha", 2_84_000, 0, everyone),
+        equal("e1", "Fish thali at Ritz Classic", Category.FOOD, "u-asha", 2_84_000, 0, everyone).copy(editCount = 1),
         equal("e2", "Scooter rental, 2 days", Category.TRAVEL, ME, 3_20_000, 0, everyone, pending = true),
         equal("e3", "Beach shack drinks", Category.FUN, "u-rahul", 1_86_050, 1, listOf("u-asha", "u-rahul", "u-kabir")),
         Expense(
@@ -76,6 +81,19 @@ object SampleData {
         Settlement("s1", "u-asha", "u-dev", 50_000, "u-asha", Instant.now().minusSeconds(3 * 86_400L)),
         Settlement("s2", ME, "u-dev", 50_000, ME, Instant.now().minusSeconds(2 * 86_400L)),
         Settlement("s3", "u-rahul", "u-asha", 1_00_000, "u-rahul", today.minusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().plusSeconds(3600)),
+        // Rahul says he paid me; waiting for my answer.
+        Settlement("s4", "u-rahul", ME, 25_000, "u-rahul", Instant.now().minusSeconds(600), status = SettlementStatus.PENDING),
+        // I said I paid Kabir; waiting for Kabir.
+        Settlement("s5", ME, "u-kabir", 1_00_000, ME, Instant.now().minusSeconds(300), status = SettlementStatus.PENDING),
+    )
+
+    val goaActivity = listOf(
+        ExpenseActivity(
+            id = "e7_del", type = ActivityType.DELETE, expenseId = "e7", byUid = "u-rahul",
+            at = today.minusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().plusSeconds(7200),
+            before = ExpenseSnapshot("Parasailing", 4_00_000, mapOf("u-rahul" to 4_00_000L), mapOf("u-rahul" to 2_00_000L, ME to 2_00_000L), "EQUAL", "fun", null, today.minusDays(1)),
+            after = null,
+        ),
     )
 
     val justMe = Group(
@@ -84,7 +102,7 @@ object SampleData {
     )
 
     fun homeGroups(): List<GroupSummary> {
-        val goaBalance = BalanceCalculator.balances(goaExpenses.map { it.toLedger() }, goaSettlements.map { it.toLedger() })[ME] ?: 0
+        val goaBalance = BalanceCalculator.balances(goaExpenses.map { it.toLedger() }, goaSettlements.countedLedger())[ME] ?: 0
         return listOf(
             GroupSummary("bday-dinner", "Ananya's birthday dinner at Toit", 7, -48_000, false),
             GroupSummary("flat-4b", "Flat 4B", 3, 1_24_050, true),

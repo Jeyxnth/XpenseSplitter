@@ -259,6 +259,10 @@ fun SettleUpScreen(
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(20.dp))
                 AmountField(state, onAmountChange)
+                if (state.pendingPaise > 0) {
+                    Spacer(Modifier.height(12.dp))
+                    Note(stringResource(R.string.settle_pending_note, Money.format(state.pendingPaise), state.otherName))
+                }
                 Spacer(Modifier.height(20.dp))
 
                 val upiId = state.payeeUpiId
@@ -465,12 +469,14 @@ private fun ConfirmDialog(kind: ConfirmKind, state: SettleUpUiState, onConfirm: 
     val (title, body, yes) = when (kind) {
         ConfirmKind.AFTER_UPI -> Triple(
             stringResource(R.string.settle_confirm_upi_title),
-            stringResource(R.string.settle_confirm_upi_body, state.otherName, amount),
+            stringResource(R.string.settle_confirm_upi_body, state.otherName, amount) + "\n\n" +
+                stringResource(R.string.settle_confirm_waits, state.otherName),
             stringResource(R.string.settle_confirm_yes_paid),
         )
         ConfirmKind.PAID_OTHER_WAY -> Triple(
             stringResource(R.string.settle_confirm_title),
-            stringResource(R.string.settle_confirm_paid_body, state.otherName, amount),
+            stringResource(R.string.settle_confirm_paid_body, state.otherName, amount) + " " +
+                stringResource(R.string.settle_confirm_waits, state.otherName),
             stringResource(R.string.settle_confirm_record),
         )
         ConfirmKind.RECEIVED -> Triple(

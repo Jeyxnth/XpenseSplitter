@@ -72,6 +72,15 @@ class SettleUpMapperTest {
     }
 
     @Test
+    fun `a payment waiting for confirmation is not suggested again`() {
+        val pending = Settlement("s1", "b", "a", 10_000, "b", null, status = com.example.xpensesplitter.domain.model.SettlementStatus.PENDING)
+        val s = SettleUpMapper.map(group, listOf(dinner), listOf(pending), me = "b", otherUid = "a")
+        assertEquals(30_000L, s.owedPaise)
+        assertEquals(10_000L, s.pendingPaise)
+        assertEquals("200", s.amountText)
+    }
+
+    @Test
     fun `a partial amount the user typed goes into the link`() {
         val s = SettleUpMapper.map(group, listOf(dinner), emptyList(), me = "b", otherUid = "a").copy(amountText = "150.5")
         assertEquals(15_050L, s.amountPaise)

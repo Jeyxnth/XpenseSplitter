@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.xpensesplitter.domain.model.ThemeMode
 import com.example.xpensesplitter.domain.repository.ConnectivityMonitor
 import com.example.xpensesplitter.domain.repository.SettingsRepository
+import com.example.xpensesplitter.domain.repository.DataError
 import com.example.xpensesplitter.domain.repository.WriteFailure
 import com.example.xpensesplitter.domain.repository.WriteFailures
 import com.example.xpensesplitter.domain.repository.WriteKind
@@ -35,6 +36,10 @@ class WriteFailureBus @Inject constructor() : WriteFailures {
 
     fun watch(kind: WriteKind, task: Task<*>) {
         task.addOnFailureListener { e -> _failures.tryEmit(WriteFailure(kind, e.toDataError())) }
+    }
+
+    fun report(kind: WriteKind, error: DataError) {
+        _failures.tryEmit(WriteFailure(kind, error))
     }
 }
 

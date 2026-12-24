@@ -6,7 +6,11 @@ import com.example.xpensesplitter.domain.model.Category
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.Group
 import com.example.xpensesplitter.domain.model.Member
+import com.example.xpensesplitter.domain.model.ActivityType
+import com.example.xpensesplitter.domain.model.ExpenseActivity
+import com.example.xpensesplitter.domain.model.ExpenseSnapshot
 import com.example.xpensesplitter.domain.model.Settlement
+import com.example.xpensesplitter.domain.model.SettlementStatus
 import com.example.xpensesplitter.domain.model.UserProfile
 import com.example.xpensesplitter.domain.repository.DataError
 import com.example.xpensesplitter.domain.repository.Live
@@ -33,6 +37,7 @@ internal object Col {
     const val EXPENSES = "expenses"
     const val SETTLEMENTS = "settlements"
     const val INVITES = "invites"
+    const val ACTIVITY = "activity"
 }
 
 // ------------------------------------------------------------------ flows
@@ -162,6 +167,7 @@ internal fun DocumentSnapshot.toExpense(): Expense? {
         createdAt = getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE).toInstant(),
         updatedAt = getTimestamp("updatedAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE).toInstant(),
         hasPendingWrites = metadata.hasPendingWrites(),
+        editCount = (get("editCount").asLong() ?: 0L).toInt(),
     )
 }
 
@@ -173,7 +179,57 @@ internal fun DocumentSnapshot.toSettlement(): Settlement? = Settlement(
     createdBy = getString("createdBy") ?: return null,
     createdAt = getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE).toInstant(),
     hasPendingWrites = metadata.hasPendingWrites(),
+    // No status means it predates confirmations and was recorded as final.
+    status = when (getString("status")) {
+        "pending" -> SettlementStatus.PENDING
+        "declined" -> SettlementStatus.DECLINED
+        else -> SettlementStatus.CONFIRMED
+    },
+    respondedAt = getTimestamp("respondedAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE).toInstant(),
 )
+
+/**
+ * The activity-log snapshot of an expense document, field for field as firestore.rules'
+ * snap() builds it. Raw values are passed through untouched so the server's equality check holds.
+ */
+internal fun DocumentSnapshot.rawExpenseSnapshot(): Map<String, Any?> = mapOf(
+    "title" to get("title"),
+    "amountPaise" to get("amountPaise"),
+    "paidBy" to get("paidBy"),
+    "shares" to get("shares"),
+    "splitType" to get("splitType"),
+    "category" to get("category"),
+    "note" to get("note"),
+    "date" to get("date"),
+)
+
+private fun Map<*, *>.toExpenseSnapshot(): ExpenseSnapshot? = ExpenseSnapshot(
+    title = this["title"] as? String ?: return null,
+    amountPaise = this["amountPaise"].asLong() ?: return null,
+    paidBy = this["paidBy"].asPaiseMap() ?: return null,
+    shares = this["shares"].asPaiseMap() ?: return null,
+    splitType = this["splitType"] as? String ?: "EQUAL",
+    category = this["category"] as? String,
+    note = this["note"] as? String,
+    date = (this["date"] as? Timestamp)?.toLocalDate() ?: return null,
+)
+
+internal fun DocumentSnapshot.toActivity(): ExpenseActivity? {
+    val type = when (getString("type")) {
+        "edit" -> ActivityType.EDIT
+        "delete" -> ActivityType.DELETE
+        else -> return null
+    }
+    return ExpenseActivity(
+        id = id,
+        type = type,
+        expenseId = getString("expenseId") ?: return null,
+        byUid = getString("by") ?: return null,
+        at = getTimestamp("at", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE).toInstant(),
+        before = (get("before") as? Map<*, *>)?.toExpenseSnapshot() ?: return null,
+        after = (get("after") as? Map<*, *>)?.toExpenseSnapshot(),
+    )
+}
 
 internal fun memberEntry(
     name: String,

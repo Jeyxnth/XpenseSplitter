@@ -110,7 +110,7 @@ fun HomeScreen(
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
-    StatusBarIconsFor(if (scrolled) MaterialTheme.colorScheme.surfaceContainer else bar.board)
+    StatusBarIconsFor(bar.board)
     Scaffold(
         modifier = Modifier.screenGround(),
         containerColor = Color.Transparent,
@@ -128,7 +128,7 @@ fun HomeScreen(
                     },
                     actions = {
                         TextButton(onClick = onJoin) {
-                            Text(stringResource(R.string.home_join_short), color = if (scrolled) MaterialTheme.colorScheme.primary else bar.ink)
+                            Text(stringResource(R.string.home_join_short), color = bar.ink)
                         }
                         val profileLabel = stringResource(R.string.home_profile)
                         IconButton(onClick = onProfile, modifier = Modifier.semantics { contentDescription = profileLabel }) {
@@ -136,9 +136,9 @@ fun HomeScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (scrolled) MaterialTheme.colorScheme.surfaceContainer else bar.board,
-                        titleContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else bar.ink,
-                        actionIconContentColor = if (scrolled) MaterialTheme.colorScheme.onSurface else bar.ink,
+                        containerColor = bar.board,
+                        titleContentColor = bar.ink,
+                        actionIconContentColor = bar.ink,
                     ),
                 )
                 OfflineBar(state.offline)

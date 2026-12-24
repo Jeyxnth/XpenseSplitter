@@ -108,7 +108,7 @@ class DesignPreviewActivity : ComponentActivity() {
                         val ui = if (screen == "group_alone") {
                             GroupMapper.map(SampleData.justMe, emptyList(), emptyList(), SampleData.ME, "You", "you")
                         } else {
-                            GroupMapper.map(SampleData.goa, SampleData.goaExpenses, SampleData.goaSettlements, SampleData.ME, "You", "you")
+                            GroupMapper.map(SampleData.goa, SampleData.goaExpenses, SampleData.goaSettlements, SampleData.ME, "You", "you", activity = SampleData.goaActivity)
                         }
                         GroupScreen(
                             state = GroupScreenState.Ready(ui),

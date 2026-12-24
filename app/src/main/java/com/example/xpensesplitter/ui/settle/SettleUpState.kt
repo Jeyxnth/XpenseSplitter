@@ -8,6 +8,8 @@ import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.Group
 import com.example.xpensesplitter.domain.model.Settlement
+import com.example.xpensesplitter.domain.model.SettlementStatus
+import com.example.xpensesplitter.domain.model.countedLedger
 
 enum class SettleDirection { I_PAY, I_RECEIVE }
 
@@ -35,6 +37,8 @@ data class SettleUpUiState(
     val otherAvatar: Avatar = Avatar.defaultFor(""),
     /** What the settlement plan says moves between us in [direction]; 0 if nothing. */
     val owedPaise: Long = 0,
+    /** What I've said I paid them that they haven't confirmed yet. Not counted in [owedPaise]. */
+    val pendingPaise: Long = 0,
     val amountText: String = "",
     val amountError: AmountError? = null,
     /** The payee's UPI ID, only when I pay and they have added one. */
@@ -50,8 +54,11 @@ data class SettleUpUiState(
         get() = if (direction != SettleDirection.I_PAY) null
         else payeeUpiId?.let { id -> amountPaise?.let { UpiLink.pay(id, otherName, it, groupName) } }
 
-    /** The figure on the board: the typed amount, else what is owed. */
-    val boardPaise: Long get() = amountPaise ?: owedPaise
+    /** What is still to pay after payments waiting for confirmation. */
+    val remainingPaise: Long get() = (owedPaise - pendingPaise).coerceAtLeast(0)
+
+    /** The figure on the board: the typed amount, else what is still to pay. */
+    val boardPaise: Long get() = amountPaise ?: remainingPaise
 }
 
 /** Pure mapping from the group's ledger to the Settle up screen. */
@@ -71,7 +78,7 @@ object SettleUpMapper {
         }
         val balances = BalanceCalculator.balances(
             expenses.map { it.toLedger() },
-            settlements.map { it.toLedger() },
+            settlements.countedLedger(),
             group.memberIds.toSet(),
         )
         val plan = SettlementPlanner.suggest(balances)
@@ -79,6 +86,11 @@ object SettleUpMapper {
         val theyPay = plan.firstOrNull { it.fromUid == otherUid && it.toUid == me }?.amountPaise
         val direction = if (iPay == null && theyPay != null) SettleDirection.I_RECEIVE else SettleDirection.I_PAY
         val owed = (if (direction == SettleDirection.I_PAY) iPay else theyPay) ?: 0L
+        val pending = if (direction == SettleDirection.I_PAY) {
+            settlements.filter { it.status == SettlementStatus.PENDING && it.fromUid == me && it.toUid == otherUid }
+                .sumOf { it.amountPaise }
+        } else 0L
+        val remaining = (owed - pending).coerceAtLeast(0)
         return SettleUpUiState(
             loading = false,
             groupId = group.id,
@@ -88,7 +100,8 @@ object SettleUpMapper {
             otherName = other.name,
             otherAvatar = other.avatar ?: Avatar.defaultFor(otherUid),
             owedPaise = owed,
-            amountText = if (owed > 0) Money.toInput(owed) else "",
+            pendingPaise = pending,
+            amountText = if (remaining > 0) Money.toInput(remaining) else "",
             payeeUpiId = if (direction == SettleDirection.I_PAY) other.upiId?.trim()?.takeIf { it.isNotEmpty() } else null,
         )
     }

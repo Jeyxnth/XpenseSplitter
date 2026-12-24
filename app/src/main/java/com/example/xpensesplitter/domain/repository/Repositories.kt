@@ -2,6 +2,7 @@ package com.example.xpensesplitter.domain.repository
 
 import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Expense
+import com.example.xpensesplitter.domain.model.ExpenseActivity
 import com.example.xpensesplitter.domain.model.ExpenseDraft
 import com.example.xpensesplitter.domain.model.Group
 import com.example.xpensesplitter.domain.model.InvitePreview
@@ -104,15 +105,28 @@ interface ExpenseRepository {
 
     /** Queued locally; never waits for the server. Returns the id. */
     fun addExpense(groupId: String, uid: String, draft: ExpenseDraft): String
-    fun updateExpense(groupId: String, expenseId: String, draft: ExpenseDraft)
+    /** Queued with an entry in the activity log recording what changed and who changed it. */
+    fun updateExpense(groupId: String, uid: String, expenseId: String, draft: ExpenseDraft)
 
     /** Hides the expense now and deletes it after the undo window unless [undoDelete] is called. */
-    fun scheduleDelete(groupId: String, expenseId: String)
+    fun scheduleDelete(groupId: String, uid: String, expenseId: String)
     fun undoDelete(expenseId: String)
     val pendingDeletes: StateFlow<Set<String>>
 
+    /**
+     * Records a payment. When [uid] is the payer it waits for the receiver to confirm; when
+     * [uid] is the receiver it counts at once.
+     */
     fun recordSettlement(groupId: String, uid: String, fromUid: String, toUid: String, amountPaise: Long): String
+
+    /** The receiver's answer to a pending payment. */
+    fun respondToSettlement(groupId: String, settlementId: String, confirmed: Boolean)
+
+    /** Only the payer can remove a payment. */
     fun deleteSettlement(groupId: String, settlementId: String)
+
+    /** Every expense edit and delete in the group, newest first. */
+    fun observeActivity(groupId: String): Flow<Live<List<ExpenseActivity>>>
 }
 
 interface SettingsRepository {
