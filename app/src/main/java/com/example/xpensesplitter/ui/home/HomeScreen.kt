@@ -51,13 +51,11 @@ import androidx.compose.ui.graphics.Color
 import com.example.xpensesplitter.R
 import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.AvatarColour
-import com.example.xpensesplitter.domain.model.AvatarMotif
 import com.example.xpensesplitter.ui.components.PaintedAvatar
 import com.example.xpensesplitter.ui.components.PlaqueButton
 import com.example.xpensesplitter.ui.components.Wordmark
 import com.example.xpensesplitter.ui.components.screenGround
 import com.example.xpensesplitter.ui.theme.PaintName
-import com.example.xpensesplitter.ui.theme.barPaintFor
 import com.example.xpensesplitter.domain.Money
 import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.BalanceBoardContent
@@ -93,7 +91,7 @@ data class HomeUiState(
     val overallPaise: Long = 0,
     val offline: Boolean = false,
     val userName: String = "",
-    val avatar: Avatar = Avatar(AvatarColour.PEACOCK, AvatarMotif.INITIAL),
+    val avatar: Avatar = Avatar(AvatarColour.PEACOCK),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,7 +106,7 @@ fun HomeScreen(
     onRetry: () -> Unit,
 ) {
     val paint = Xpense.colors.home
-    val bar = Xpense.colors.paint(barPaintFor(PaintName.MARIGOLD))
+    val bar = Xpense.colors.bar
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
@@ -151,7 +149,7 @@ fun HomeScreen(
                 PlaqueButton(
                     text = stringResource(R.string.home_new_group),
                     icon = Icons.Outlined.Add,
-                    paint = Xpense.colors.paint(PaintName.PEACOCK),
+                    paint = Xpense.colors.paint(PaintName.MARIGOLD),
                     onClick = onNewGroup,
                 )
             }

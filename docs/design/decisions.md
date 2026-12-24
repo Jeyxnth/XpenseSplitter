@@ -45,3 +45,9 @@
 - Why: requested in review of the first screenshots; extends the signboard direction toward Punjabi lorry art.
 - Rejected: Yatra One, Bungee Shade and Modak for the wordmark.
 - Rests on: the designer's review on 2026-12-24.
+
+## 2026-12-24 · Avatars are a coloured initial; one black title bar; no pink trim
+- Decided by: the designer
+- Why: patterned avatars and pink trim read as busy; the offset shade on plaque lettering looked like a rendering glitch; the bar needed a colour of its own that is not Material's default.
+- Rejected: patterned avatars (flower, sun, star, paisley, moon); partner-coloured top bars per board; offset drop shade on plaque text.
+- Rests on: designer feedback on the revision-2 screenshots.

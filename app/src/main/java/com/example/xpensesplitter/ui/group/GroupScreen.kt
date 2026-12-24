@@ -68,7 +68,6 @@ import com.example.xpensesplitter.ui.components.PaintedAvatar
 import com.example.xpensesplitter.ui.components.PlaqueButton
 import com.example.xpensesplitter.ui.components.screenGround
 import com.example.xpensesplitter.ui.theme.PaintName
-import com.example.xpensesplitter.ui.theme.barPaintFor
 import com.example.xpensesplitter.domain.Money
 import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.BalanceBoardContent
@@ -111,7 +110,7 @@ fun GroupScreen(
     val group = (state as? GroupScreenState.Ready)?.group
     val paintName = paintNameFor(group?.id ?: "")
     val paint = Xpense.colors.paint(paintName)
-    val bar = Xpense.colors.paint(barPaintFor(paintName))
+    val bar = Xpense.colors.bar
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     var tab by rememberSaveable { mutableStateOf(if (startOnBalances) GroupTab.BALANCES else GroupTab.EXPENSES) }

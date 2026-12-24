@@ -49,11 +49,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.xpensesplitter.domain.model.Avatar
-import com.example.xpensesplitter.domain.model.AvatarMotif
 import com.example.xpensesplitter.ui.theme.BoardFont
 import com.example.xpensesplitter.ui.theme.LocalReducedMotion
 import com.example.xpensesplitter.ui.theme.Paint
@@ -200,7 +200,8 @@ fun PlaqueButton(
         label = "plaque press",
     )
     val shape = CutCornerShape(12.dp)
-    val shadow = if (Xpense.colors.isDark) Color.Black else paint.shade
+    // A hard black shadow; the paint's own shade can be blue or teal.
+    val shadow = if (Xpense.colors.isDark) Color.Black else Color(0xFF1B1600)
     Box(
         modifier
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
@@ -233,7 +234,7 @@ fun PlaqueButton(
         ) {
             Icon(icon, contentDescription = null, tint = paint.ink, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(10.dp))
-            ShadedText(text, Xpense.type.plaque, paint, Modifier.padding(top = 4.dp), shade = paint.smallShade())
+            KeylineText(text, Xpense.type.plaque, paint.ink, Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -267,7 +268,7 @@ fun Modifier.paintedGround(color: Color): Modifier = drawWithCache {
 
 fun Avatar.paint(): PaintName = PaintName.valueOf(colour.name)
 
-/** A painted avatar: a disc of paint with a pinstripe ring and a motif in the paint's ink. */
+/** An avatar: the person's initial in board lettering on a disc of their colour, with a pinstripe ring. */
 @Composable
 fun PaintedAvatar(avatar: Avatar, name: String, size: Dp, modifier: Modifier = Modifier) {
     val paint = Xpense.colors.paint(avatar.paint())
@@ -280,94 +281,21 @@ fun PaintedAvatar(avatar: Avatar, name: String, size: Dp, modifier: Modifier = M
             .drawWithCache {
                 val c = Offset(this.size.width / 2, this.size.height / 2)
                 val r = this.size.minDimension / 2
-                onDrawBehind {
-                    drawCircle(paint.accent, r * 0.88f, c, style = Stroke(r * 0.07f))
-                    when (avatar.motif) {
-                        AvatarMotif.INITIAL -> Unit
-                        AvatarMotif.FLOWER -> flower(c, r, paint)
-                        AvatarMotif.SUN -> sun(c, r, paint)
-                        AvatarMotif.STAR -> star(c, r, paint)
-                        AvatarMotif.PAISLEY -> paisley(c, r, paint)
-                        AvatarMotif.MOON -> moon(c, r, paint)
-                    }
-                }
+                onDrawBehind { drawCircle(paint.accent, r * 0.86f, c, style = Stroke(r * 0.07f)) }
             }
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
-        if (avatar.motif == AvatarMotif.INITIAL) {
-            Text(
-                text = name.trim().firstOrNull()?.uppercase() ?: "·",
-                style = Xpense.type.boardTitle.copy(
-                    fontFamily = BoardFont, fontWeight = FontWeight.SemiBold,
-                    fontSize = letterSize, lineHeight = letterSize,
-                ),
-                color = paint.ink,
-                modifier = Modifier.padding(top = size * 0.06f),
-            )
-        }
+        Text(
+            text = name.trim().firstOrNull()?.uppercase() ?: "·",
+            style = Xpense.type.boardTitle.copy(
+                fontFamily = BoardFont, fontWeight = FontWeight.SemiBold,
+                fontSize = letterSize, lineHeight = letterSize,
+            ),
+            color = paint.ink,
+            modifier = Modifier.padding(top = size * 0.06f),
+        )
     }
-}
-
-private fun DrawScope.flower(c: Offset, r: Float, p: Paint) {
-    for (k in 0 until 8) {
-        rotate(k * 45f, pivot = c) {
-            drawOval(p.ink, Offset(c.x - r * 0.14f, c.y - r * 0.64f), Size(r * 0.28f, r * 0.5f))
-        }
-    }
-    drawCircle(p.accent, r * 0.18f, c)
-    drawCircle(p.shade, r * 0.07f, c)
-}
-
-private fun DrawScope.sun(c: Offset, r: Float, p: Paint) {
-    val rays = Path()
-    for (k in 0 until 12) {
-        val a = k * PI / 6
-        val half = PI / 30
-        rays.moveTo(c.x + (r * 0.36f * cos(a - half)).toFloat(), c.y + (r * 0.36f * sin(a - half)).toFloat())
-        rays.lineTo(c.x + (r * 0.68f * cos(a)).toFloat(), c.y + (r * 0.68f * sin(a)).toFloat())
-        rays.lineTo(c.x + (r * 0.36f * cos(a + half)).toFloat(), c.y + (r * 0.36f * sin(a + half)).toFloat())
-        rays.close()
-    }
-    drawPath(rays, p.ink)
-    drawCircle(p.ink, r * 0.32f, c)
-    drawCircle(p.accent, r * 0.16f, c)
-}
-
-private fun DrawScope.star(c: Offset, r: Float, p: Paint) {
-    val path = Path()
-    for (k in 0 until 16) {
-        val a = k * PI / 8 - PI / 2
-        val rad = if (k % 2 == 0) r * 0.66f else r * 0.28f
-        val x = c.x + (rad * cos(a)).toFloat()
-        val y = c.y + (rad * sin(a)).toFloat()
-        if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
-    path.close()
-    drawPath(path, p.ink)
-    drawCircle(p.accent, r * 0.12f, c)
-}
-
-private fun DrawScope.paisley(c: Offset, r: Float, p: Paint) {
-    val bx = c.x - r * 0.06f
-    val by = c.y + r * 0.16f
-    val br = r * 0.36f
-    val path = Path().apply {
-        moveTo(bx - br, by)
-        quadraticTo(bx - br, by - br * 1.9f, c.x + r * 0.34f, c.y - r * 0.6f)
-        quadraticTo(bx + br * 1.05f, by - br * 0.9f, bx + br, by)
-        arcTo(Rect(Offset(bx, by), br), 0f, 180f, false)
-        close()
-    }
-    drawPath(path, p.ink)
-    drawCircle(p.accent, br * 0.48f, Offset(bx, by))
-    drawCircle(p.shade, br * 0.18f, Offset(bx, by))
-}
-
-private fun DrawScope.moon(c: Offset, r: Float, p: Paint) {
-    drawCircle(p.ink, r * 0.5f, Offset(c.x - r * 0.06f, c.y))
-    drawCircle(p.board, r * 0.42f, Offset(c.x + r * 0.16f, c.y - r * 0.1f))
-    drawCircle(p.accent, r * 0.09f, Offset(c.x + r * 0.3f, c.y + r * 0.16f))
 }
 
 /** The app's name in Rozha One, shaded like the board lettering. */
@@ -378,10 +306,23 @@ fun Wordmark(text: String, paint: Paint, modifier: Modifier = Modifier) {
 }
 
 /**
- * Shade for small or fine lettering. When the ink is dark, a dark shade reads as blur at
- * small sizes, so the accent is used instead, the way signwriters drop a contrasting shadow.
+ * Signwriter's keyline: the letters filled in [ink] with a thin outline in a contrasting
+ * colour drawn underneath. The outline hugs the letters, so nothing looks offset or doubled.
  */
-fun Paint.smallShade(): Color = if (ink.luminance() < 0.5f) accent else shade
+@Composable
+fun KeylineText(text: String, style: TextStyle, ink: Color, modifier: Modifier = Modifier) {
+    val line = if (ink.luminance() < 0.5f) Color(0xFFFFF6DC) else Color(0xFF1B1600)
+    val width = with(LocalDensity.current) { 3.dp.toPx() }
+    Box(modifier) {
+        Text(
+            text,
+            style = style.copy(drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(width = width, join = androidx.compose.ui.graphics.StrokeJoin.Round)),
+            color = line,
+            modifier = Modifier.clearAndSetSemantics { },
+        )
+        Text(text, style = style, color = ink)
+    }
+}
 
 /** The screen ground: background colour with the faint block-print repeat on top. */
 @Composable

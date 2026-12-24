@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import com.example.xpensesplitter.R
 import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.AvatarColour
-import com.example.xpensesplitter.domain.model.AvatarMotif
 import com.example.xpensesplitter.domain.model.ThemeMode
 import com.example.xpensesplitter.ui.components.Board
 import com.example.xpensesplitter.ui.components.OfflineBar
@@ -68,7 +67,6 @@ import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.paint
 import com.example.xpensesplitter.ui.components.screenGround
 import com.example.xpensesplitter.ui.theme.Xpense
-import com.example.xpensesplitter.ui.theme.barPaintFor
 import com.example.xpensesplitter.ui.components.solidFieldColors
 import com.example.xpensesplitter.ui.components.solidOutlinedButtonColors
 
@@ -76,7 +74,7 @@ data class ProfileUiState(
     val name: String = "",
     val email: String? = null,
     val upiId: String = "",
-    val avatar: Avatar = Avatar(AvatarColour.PEACOCK, AvatarMotif.INITIAL),
+    val avatar: Avatar = Avatar(AvatarColour.PEACOCK),
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val nameError: String? = null,
     val upiError: String? = null,
@@ -85,7 +83,7 @@ data class ProfileUiState(
 )
 
 /**
- * Profile: a painted avatar (colour and pattern), name, optional UPI ID, theme and sign out.
+ * Profile: an avatar (initial on a chosen colour), name, optional UPI ID, theme and sign out.
  * The board at the top repaints live in the chosen colour, so the choice is visible at once.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,13 +95,12 @@ fun ProfileScreen(
     onNameChange: (String) -> Unit,
     onUpiChange: (String) -> Unit,
     onColour: (AvatarColour) -> Unit,
-    onMotif: (AvatarMotif) -> Unit,
     onTheme: (ThemeMode) -> Unit,
     onSave: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     val paint = Xpense.colors.paint(state.avatar.paint())
-    val bar = Xpense.colors.paint(barPaintFor(state.avatar.paint()))
+    val bar = Xpense.colors.bar
     StatusBarIconsFor(bar.board)
     Scaffold(
         modifier = Modifier.screenGround(),
@@ -174,27 +171,7 @@ fun ProfileScreen(
                     ColourSwatch(colour, selected = colour == state.avatar.colour, onClick = { onColour(colour) })
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.profile_pattern),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            Column(Modifier.padding(horizontal = 8.dp).selectableGroup()) {
-                AvatarMotif.entries.chunked(3).forEach { row ->
-                    Row(Modifier.fillMaxWidth()) {
-                        row.forEach { motif ->
-                            MotifOption(
-                                avatar = state.avatar.copy(motif = motif),
-                                name = state.name,
-                                selected = motif == state.avatar.motif,
-                                onClick = { onMotif(motif) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                }
-            }
+            Spacer(Modifier.height(8.dp))
 
             SectionHeader(stringResource(R.string.profile_details))
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -286,30 +263,6 @@ private fun ColourSwatch(colour: AvatarColour, selected: Boolean, onClick: () ->
     }
 }
 
-@Composable
-private fun MotifOption(avatar: Avatar, name: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val label = stringResource(motifName(avatar.motif))
-    Column(
-        modifier
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .semantics(mergeDescendants = true) { }
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val ring = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent
-        Box(Modifier.border(3.dp, ring, CircleShape).padding(5.dp)) {
-            PaintedAvatar(avatar, name, 56.dp)
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
 private fun colourName(c: AvatarColour) = when (c) {
     AvatarColour.MARIGOLD -> R.string.colour_marigold
     AvatarColour.PEACOCK -> R.string.colour_peacock
@@ -319,11 +272,3 @@ private fun colourName(c: AvatarColour) = when (c) {
     AvatarColour.BRICK -> R.string.colour_brick
 }
 
-private fun motifName(m: AvatarMotif) = when (m) {
-    AvatarMotif.INITIAL -> R.string.motif_initial
-    AvatarMotif.FLOWER -> R.string.motif_flower
-    AvatarMotif.SUN -> R.string.motif_sun
-    AvatarMotif.STAR -> R.string.motif_star
-    AvatarMotif.PAISLEY -> R.string.motif_paisley
-    AvatarMotif.MOON -> R.string.motif_moon
-}

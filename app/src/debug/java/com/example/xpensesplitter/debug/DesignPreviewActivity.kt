@@ -68,7 +68,6 @@ class DesignPreviewActivity : ComponentActivity() {
                             onNameChange = { state = state.copy(name = it, canSave = true) },
                             onUpiChange = { state = state.copy(upiId = it, canSave = true) },
                             onColour = { state = state.copy(avatar = state.avatar.copy(colour = it), canSave = true) },
-                            onMotif = { state = state.copy(avatar = state.avatar.copy(motif = it), canSave = true) },
                             onTheme = { state = state.copy(theme = it) },
                             onSave = { state = state.copy(canSave = false) },
                             onSignOut = {},

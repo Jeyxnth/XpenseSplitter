@@ -113,6 +113,8 @@ data class XpenseColors(
     val owing: Color,
     val paints: Map<PaintName, Paint>,
     val isDark: Boolean,
+    /** The title bar on every screen: black with marigold lettering, apart from any board. */
+    val bar: Paint,
 ) {
     val home: Paint get() = paints.getValue(PaintName.MARIGOLD)
     fun paint(name: PaintName) = paints.getValue(name)
@@ -122,36 +124,31 @@ private val LightXpense = XpenseColors(
     owed = Color(0xFF1E6B30),
     owing = Color(0xFF8A4A00),
     paints = mapOf(
-        PaintName.MARIGOLD to Paint(Color(0xFFF6C445), Color(0xFF1B1600), Color(0xFF00626C), Color(0xFFB8195A)),
+        PaintName.MARIGOLD to Paint(Color(0xFFF6C445), Color(0xFF1B1600), Color(0xFF00626C), Color(0xFF1B1600)),
         PaintName.PEACOCK to Paint(Color(0xFF00626C), Color(0xFFFFFFFF), Color(0xFF00282C), Color(0xFFF6C445)),
         PaintName.RANI to Paint(Color(0xFFB8195A), Color(0xFFFFFFFF), Color(0xFF47001F), Color(0xFFF6C445)),
         PaintName.LEAF to Paint(Color(0xFF2D7432), Color(0xFFFFFFFF), Color(0xFF0B2C0E), Color(0xFFF6C445)),
-        PaintName.SKY to Paint(Color(0xFF86C8EA), Color(0xFF04202D), Color(0xFF1D4E89), Color(0xFFB8195A)),
+        PaintName.SKY to Paint(Color(0xFF86C8EA), Color(0xFF04202D), Color(0xFF1D4E89), Color(0xFFF6C445)),
         PaintName.BRICK to Paint(Color(0xFFA2432B), Color(0xFFFFFFFF), Color(0xFF3A130A), Color(0xFFF6C445)),
     ),
     isDark = false,
+    bar = Paint(Color(0xFF1B1A15), Color(0xFFF6C445), Color(0xFF000000), Color(0xFFF6C445)),
 )
 
 private val DarkXpense = XpenseColors(
     owed = Color(0xFF8FD694),
     owing = Color(0xFFF2B46E),
     paints = mapOf(
-        PaintName.MARIGOLD to Paint(Color(0xFF3A2E00), Color(0xFFFFD86B), Color(0xFF000000), Color(0xFFFF8FB8)),
+        PaintName.MARIGOLD to Paint(Color(0xFF3A2E00), Color(0xFFFFD86B), Color(0xFF000000), Color(0xFFFFD86B)),
         PaintName.PEACOCK to Paint(Color(0xFF00393F), Color(0xFFA6EEF6), Color(0xFF000000), Color(0xFFFFD86B)),
         PaintName.RANI to Paint(Color(0xFF57092B), Color(0xFFFFB2CD), Color(0xFF000000), Color(0xFFFFD86B)),
         PaintName.LEAF to Paint(Color(0xFF103B15), Color(0xFFA9E5A5), Color(0xFF000000), Color(0xFFFFD86B)),
-        PaintName.SKY to Paint(Color(0xFF0D3550), Color(0xFFBEE6FF), Color(0xFF000000), Color(0xFFFF8FB8)),
+        PaintName.SKY to Paint(Color(0xFF0D3550), Color(0xFFBEE6FF), Color(0xFF000000), Color(0xFFFFD86B)),
         PaintName.BRICK to Paint(Color(0xFF4D1A0E), Color(0xFFFFB59E), Color(0xFF000000), Color(0xFFFFD86B)),
     ),
     isDark = true,
+    bar = Paint(Color(0xFF26231B), Color(0xFFFFD86B), Color(0xFF000000), Color(0xFFFFD86B)),
 )
-
-/** The top bar above a board is painted in a partner colour, so bar and board read as two pieces. */
-fun barPaintFor(board: PaintName): PaintName = when (board) {
-    PaintName.MARIGOLD -> PaintName.PEACOCK
-    PaintName.SKY -> PaintName.RANI
-    else -> PaintName.MARIGOLD
-}
 
 /** Each group's paint is fixed by its id, so it never changes between devices. */
 fun paintNameFor(groupId: String): PaintName {

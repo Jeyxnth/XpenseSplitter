@@ -122,10 +122,11 @@ describe('users', () => {
     await assertFails(setDoc(doc(db('bob'), 'users', 'alice'), { name: 'Mallory' }));
   });
 
-  test('a painted avatar must be a known colour and motif', async () => {
-    await assertSucceeds(setDoc(doc(db('bob'), 'users', 'bob'), { name: 'Bob', avatar: 'RANI:FLOWER' }));
+  test('an avatar must be one of the known colours', async () => {
+    await assertSucceeds(setDoc(doc(db('bob'), 'users', 'bob'), { name: 'Bob', avatar: 'RANI' }));
     await assertSucceeds(setDoc(doc(db('bob'), 'users', 'bob'), { name: 'Bob', avatar: null }));
-    await assertFails(setDoc(doc(db('bob'), 'users', 'bob'), { name: 'Bob', avatar: 'PURPLE:FLOWER' }));
+    await assertFails(setDoc(doc(db('bob'), 'users', 'bob'), { name: 'Bob', avatar: 'PURPLE' }));
+    await assertFails(setDoc(doc(db('bob'), 'users', 'bob'), { name: 'Bob', avatar: 'RANI:FLOWER' }));
     await assertFails(setDoc(doc(db('bob'), 'users', 'bob'), { name: 'Bob', avatar: 'https://example.com/me.png' }));
   });
 });
@@ -299,9 +300,9 @@ describe('changing groups', () => {
     await assertSucceeds(updateDoc(doc(db('bob'), 'groups', GID), { 'members.bob.name': 'Bobby', 'members.bob.upiId': 'bobby@okicici' }));
     await assertFails(updateDoc(doc(db('bob'), 'groups', GID), { 'members.alice.name': 'Al' }));
     await assertFails(updateDoc(doc(db('bob'), 'groups', GID), { 'members.bob.joinedVia': 'WXYZ2345' }));
-    await assertSucceeds(updateDoc(doc(db('bob'), 'groups', GID), { 'members.bob.avatar': 'SKY:MOON' }));
-    await assertFails(updateDoc(doc(db('bob'), 'groups', GID), { 'members.bob.avatar': 'SKY:UNICORN' }));
-    await assertFails(updateDoc(doc(db('bob'), 'groups', GID), { 'members.alice.avatar': 'SKY:MOON' }));
+    await assertSucceeds(updateDoc(doc(db('bob'), 'groups', GID), { 'members.bob.avatar': 'SKY' }));
+    await assertFails(updateDoc(doc(db('bob'), 'groups', GID), { 'members.bob.avatar': 'UNICORN' }));
+    await assertFails(updateDoc(doc(db('bob'), 'groups', GID), { 'members.alice.avatar': 'SKY' }));
   });
 
   test('createdBy, inviteCode and schemaVersion cannot be changed', async () => {

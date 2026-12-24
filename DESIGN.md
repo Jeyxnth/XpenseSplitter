@@ -172,10 +172,10 @@ Quick, interruptible, and only where it explains a change.
 
 - **Board frame**: a 12dp band in the paint's shade, filled with accent sawtooth teeth, edged by 1.2dp accent rules, with eight-petal rosettes (11.5dp radius) at the corners and a dotted inner trim in ink at 50%. Board content is padded 40dp horizontally and 36dp vertically to clear it.
 - **Fringe**: a 20dp strip under every board, a bar of board paint with chains and drops every 18dp, alternating accent and board paint (ink in dark).
-- **Accent**: each paint carries an accent for trim only, never for text. Light: marigold gets rani pink, sky gets rani pink, the rest get marigold. Dark: the same pairs, lightened.
+- **Accent**: each paint carries an accent for trim only, never for text. No pink trim anywhere: marigold boards get black trim, sky boards get marigold, the rest get marigold. Dark: the same pairs, lightened.
 - **Wordmark**: "XpenseSplitter" in Rozha One (Indian Type Foundry, OFL, cut to Latin), 28sp, solid ink with no shadow: Rozha's hairline serifs blur under any offset shade at this size.
-- **Top bar**: painted in a partner colour, never the board's own, so bar and board read as two pieces: marigold boards get a peacock bar, sky boards a rani bar, every other board a marigold bar that matches its trim.
-- **Small shade rule**: where the ink is dark, small lettering (plaques) is shaded in the accent; a dark shade under dark ink reads as blur.
+- **Top bar**: the same on every screen: near-black (`#1B1A15` light, `#26231B` dark) with marigold lettering and icons. It never takes a board colour and never uses Material's default blue, so the bar always reads as a separate piece from the board under it.
+- **Plaque lettering**: black letters with a 3dp cream keyline drawn under them, the way a signwriter outlines letters. The keyline hugs the letters with no offset, so nothing looks doubled. The plaque's hard shadow is black.
 - **Plaque buttons**: the main action on each screen (New group, Add expense) is a cut-corner plaque in board paint with an accent pinstripe, shaded 24sp board lettering and a hard shadow 4dp right and down. Pressing pushes the plaque 3dp into its shadow (60ms down, 140ms up, instant with reduced motion). Home uses peacock, Group uses marigold, so the plaque never matches the board above it.
 - **Ground**: a block-print repeat of four-petal flowers, 44dp half-drop, in on-background at 5.5% (light) or 7% (dark). It shows on the open page only: text fields, outlined and disabled buttons and segmented buttons get a solid surface fill so the pattern never appears inside a box.
-- **Painted avatars**: a disc of one of the six paints with an accent ring and a motif in ink: initial, flower, sun, star, paisley or moon. No photo uploads.
+- **Avatars**: the person's initial in board lettering on a disc of one of the six paints, with an accent ring. The person picks the colour; there are no patterns and no photo uploads.

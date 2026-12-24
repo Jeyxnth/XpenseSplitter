@@ -45,10 +45,9 @@ service cloud.firestore {
       return code is string && code.matches('^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$');
     }
 
-    // A painted avatar: "COLOUR:MOTIF", both from fixed lists.
+    // An avatar colour, from a fixed list. The app draws the person's initial on it.
     function validAvatar(v) {
-      return v == null || (v is string
-        && v.matches('^(MARIGOLD|PEACOCK|RANI|LEAF|SKY|BRICK):(INITIAL|FLOWER|SUN|STAR|PAISLEY|MOON)$'));
+      return v == null || (v is string && v.matches('^(MARIGOLD|PEACOCK|RANI|LEAF|SKY|BRICK)$'));
     }
 
     function validMemberEntry(m) {
