@@ -1,6 +1,7 @@
 package com.example.xpensesplitter.data
 
 import com.example.xpensesplitter.domain.SplitType
+import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Category
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.Group
@@ -111,6 +112,7 @@ internal fun DocumentSnapshot.toUserProfile(): UserProfile? {
         email = getString("email"),
         photoUrl = getString("photoUrl"),
         upiId = getString("upiId"),
+        avatar = Avatar.decode(getString("avatar")),
     )
 }
 
@@ -128,6 +130,7 @@ internal fun DocumentSnapshot.toGroup(): Group? {
             photoUrl = m["photoUrl"] as? String,
             upiId = m["upiId"] as? String,
             isCurrent = uid in memberIds,
+            avatar = Avatar.decode(m["avatar"] as? String),
         )
     }.toMap()
     return Group(
@@ -172,10 +175,17 @@ internal fun DocumentSnapshot.toSettlement(): Settlement? = Settlement(
     hasPendingWrites = metadata.hasPendingWrites(),
 )
 
-internal fun memberEntry(name: String, photoUrl: String?, upiId: String?, joinedVia: String? = null): Map<String, Any?> =
+internal fun memberEntry(
+    name: String,
+    photoUrl: String?,
+    upiId: String?,
+    avatar: Avatar?,
+    joinedVia: String? = null,
+): Map<String, Any?> =
     buildMap {
         put("name", name)
         put("photoUrl", photoUrl)
         put("upiId", upiId)
+        put("avatar", avatar?.encode())
         if (joinedVia != null) put("joinedVia", joinedVia)
     }

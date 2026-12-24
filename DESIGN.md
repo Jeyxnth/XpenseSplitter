@@ -167,3 +167,14 @@ Quick, interruptible, and only where it explains a change.
 **Buttons.** Material filled for the one primary action, tonal for board actions, outlined for secondary, text for tertiary. Labels say what they do: "Add expense", "Record ₹300", "Delete group".
 
 **Feedback.** Snackbars for confirmations and undo; inline text under fields for errors; dialogs only for deleting a group, leaving and removing a member.
+
+## Lorry-art trim (revision 2)
+
+- **Board frame**: a 12dp band in the paint's shade, filled with accent sawtooth teeth, edged by 1.2dp accent rules, with eight-petal rosettes (11.5dp radius) at the corners and a dotted inner trim in ink at 50%. Board content is padded 40dp horizontally and 36dp vertically to clear it.
+- **Fringe**: a 20dp strip under every board, a bar of board paint with chains and drops every 18dp, alternating accent and board paint (ink in dark).
+- **Accent**: each paint carries an accent for trim only, never for text. Light: marigold gets rani pink, sky gets rani pink, the rest get marigold. Dark: the same pairs, lightened.
+- **Wordmark**: "XpenseSplitter" in Rozha One (Indian Type Foundry, OFL, cut to Latin), 28sp, with a contrasting accent drop shadow.
+- **Small shade rule**: where the ink is dark, small lettering (wordmark, plaques) is shaded in the accent; a dark shade under dark ink reads as blur.
+- **Plaque buttons**: the main action on each screen (New group, Add expense) is a cut-corner plaque in board paint with an accent pinstripe, shaded 24sp board lettering and a hard shadow 4dp right and down. Pressing pushes the plaque 3dp into its shadow (60ms down, 140ms up, instant with reduced motion). Home uses peacock, Group uses marigold, so the plaque never matches the board above it.
+- **Ground**: a block-print repeat of four-petal flowers, 44dp half-drop, in on-background at 5.5% (light) or 7% (dark). It sits behind lists and never behind text on its own.
+- **Painted avatars**: a disc of one of the six paints with an accent ring and a motif in ink: initial, flower, sun, star, paisley or moon. No photo uploads.

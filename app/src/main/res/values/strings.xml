@@ -86,4 +86,33 @@
     <!-- Status -->
     <string name="offline_bar">Offline. Changes will sync when you\'re back.</string>
     <string name="not_synced">Not synced</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Your profile</string>
+    <string name="profile_name_placeholder">Your name</string>
+    <string name="profile_picture">Your picture</string>
+    <string name="profile_colour">Colour</string>
+    <string name="profile_pattern">Pattern</string>
+    <string name="profile_details">Details</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_upi">UPI ID (optional)</string>
+    <string name="profile_upi_help">People in your groups can see this, so they can pay you.</string>
+    <string name="profile_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="profile_save">Save changes</string>
+    <string name="profile_sign_out">Sign out</string>
+    <string name="colour_marigold">Marigold</string>
+    <string name="colour_peacock">Peacock blue</string>
+    <string name="colour_rani">Rani pink</string>
+    <string name="colour_leaf">Leaf green</string>
+    <string name="colour_sky">Sky blue</string>
+    <string name="colour_brick">Brick red</string>
+    <string name="motif_initial">Initial</string>
+    <string name="motif_flower">Flower</string>
+    <string name="motif_sun">Sun</string>
+    <string name="motif_star">Star</string>
+    <string name="motif_paisley">Paisley</string>
+    <string name="motif_moon">Moon</string>
 </resources>

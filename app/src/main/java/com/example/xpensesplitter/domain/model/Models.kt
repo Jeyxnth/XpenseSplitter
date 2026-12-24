@@ -12,7 +12,35 @@ data class UserProfile(
     val email: String?,
     val photoUrl: String?,
     val upiId: String?,
+    val avatar: Avatar? = null,
 )
+
+enum class AvatarColour { MARIGOLD, PEACOCK, RANI, LEAF, SKY, BRICK }
+
+/** Painted motifs from lorry and signboard art. INITIAL paints the first letter of the name. */
+enum class AvatarMotif { INITIAL, FLOWER, SUN, STAR, PAISLEY, MOON }
+
+/** A painted avatar: a colour and a motif. Stored as "COLOUR:MOTIF", e.g. "RANI:FLOWER". */
+data class Avatar(val colour: AvatarColour, val motif: AvatarMotif) {
+    fun encode(): String = "${colour.name}:${motif.name}"
+
+    companion object {
+        fun decode(value: String?): Avatar? {
+            val parts = value?.split(':') ?: return null
+            if (parts.size != 2) return null
+            val colour = AvatarColour.entries.firstOrNull { it.name == parts[0] } ?: return null
+            val motif = AvatarMotif.entries.firstOrNull { it.name == parts[1] } ?: return null
+            return Avatar(colour, motif)
+        }
+
+        /** Used until someone picks their own: a colour fixed by their id, with their initial. */
+        fun defaultFor(uid: String): Avatar {
+            var h = 0
+            uid.forEach { h = 31 * h + it.code }
+            return Avatar(AvatarColour.entries[Math.floorMod(h, AvatarColour.entries.size)], AvatarMotif.INITIAL)
+        }
+    }
+}
 
 /** A person in a group's members map. [isCurrent] is false for people who have left. */
 data class Member(
@@ -21,6 +49,7 @@ data class Member(
     val photoUrl: String?,
     val upiId: String?,
     val isCurrent: Boolean,
+    val avatar: Avatar? = null,
 )
 
 data class Group(

@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,7 +47,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import com.example.xpensesplitter.R
+import com.example.xpensesplitter.domain.model.Avatar
+import com.example.xpensesplitter.domain.model.AvatarColour
+import com.example.xpensesplitter.domain.model.AvatarMotif
+import com.example.xpensesplitter.ui.components.PaintedAvatar
+import com.example.xpensesplitter.ui.components.PlaqueButton
+import com.example.xpensesplitter.ui.components.Wordmark
+import com.example.xpensesplitter.ui.components.screenGround
+import com.example.xpensesplitter.ui.theme.PaintName
 import com.example.xpensesplitter.domain.Money
 import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.BalanceBoardContent
@@ -84,6 +92,7 @@ data class HomeUiState(
     val overallPaise: Long = 0,
     val offline: Boolean = false,
     val userName: String = "",
+    val avatar: Avatar = Avatar(AvatarColour.PEACOCK, AvatarMotif.INITIAL),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -103,19 +112,27 @@ fun HomeScreen(
 
     StatusBarIconsFor(if (scrolled) MaterialTheme.colorScheme.surfaceContainer else paint.board)
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.screenGround(),
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.app_name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = {
+                        if (scrolled) {
+                            Text(stringResource(R.string.app_name), style = Xpense.type.wordmark, maxLines = 1)
+                        } else {
+                            Wordmark(stringResource(R.string.app_name), paint)
+                        }
+                    },
                     actions = {
                         TextButton(onClick = onJoin) {
                             Text(stringResource(R.string.home_join_short), color = if (scrolled) MaterialTheme.colorScheme.primary else paint.ink)
                         }
                         val profileLabel = stringResource(R.string.home_profile)
                         IconButton(onClick = onProfile, modifier = Modifier.semantics { contentDescription = profileLabel }) {
-                            Avatar(state.userName, scrolled)
+                            PaintedAvatar(state.avatar, state.userName, 36.dp)
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -129,12 +146,11 @@ fun HomeScreen(
         },
         floatingActionButton = {
             if (state.content is HomeContent.Ready && state.content.groups.isNotEmpty()) {
-                ExtendedFloatingActionButton(
+                PlaqueButton(
+                    text = stringResource(R.string.home_new_group),
+                    icon = Icons.Outlined.Add,
+                    paint = Xpense.colors.paint(PaintName.PEACOCK),
                     onClick = onNewGroup,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.home_new_group)) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 )
             }
         },
@@ -191,16 +207,6 @@ fun HomeScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun Avatar(name: String, scrolled: Boolean) {
-    val paint = Xpense.colors.home
-    val bg = if (scrolled) MaterialTheme.colorScheme.primary else paint.ink
-    val fg = if (scrolled) MaterialTheme.colorScheme.onPrimary else paint.board
-    Box(Modifier.size(32.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) {
-        Text(name.trim().firstOrNull()?.uppercase() ?: "?", style = MaterialTheme.typography.labelLarge, color = fg)
     }
 }
 

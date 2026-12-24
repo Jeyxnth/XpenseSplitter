@@ -2,6 +2,7 @@ package com.example.xpensesplitter.data
 
 import com.example.xpensesplitter.domain.InviteCodes
 import com.example.xpensesplitter.domain.Validation
+import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Group
 import com.example.xpensesplitter.domain.model.InvitePreview
 import com.example.xpensesplitter.domain.repository.ConnectivityMonitor
@@ -45,6 +46,7 @@ class FirestoreGroupRepository @Inject constructor(
         creatorName: String,
         creatorPhotoUrl: String?,
         creatorUpi: String?,
+        creatorAvatar: Avatar?,
         name: String,
     ): String {
         val ref = groups.document()
@@ -57,7 +59,7 @@ class FirestoreGroupRepository @Inject constructor(
                 "name" to cleanName,
                 "createdBy" to uid,
                 "memberIds" to listOf(uid),
-                "members" to mapOf(uid to memberEntry(creatorName, creatorPhotoUrl, creatorUpi)),
+                "members" to mapOf(uid to memberEntry(creatorName, creatorPhotoUrl, creatorUpi, creatorAvatar)),
                 "inviteCode" to code,
                 "createdAt" to FieldValue.serverTimestamp(),
                 "schemaVersion" to SCHEMA_VERSION,
@@ -93,6 +95,7 @@ class FirestoreGroupRepository @Inject constructor(
         name: String,
         photoUrl: String?,
         upiId: String?,
+        avatar: Avatar?,
         invite: InvitePreview,
     ): Outcome<String> {
         if (!connectivity.isOnline.value) return Outcome.Failure(DataError.OFFLINE)
@@ -102,7 +105,7 @@ class FirestoreGroupRepository @Inject constructor(
                 // Atomic: arrayUnion and a single map field, so simultaneous joins can't overwrite each other.
                 ref.update(
                     FieldPath.of("memberIds"), FieldValue.arrayUnion(uid),
-                    FieldPath.of("members", uid), memberEntry(name, photoUrl, upiId, joinedVia = invite.code),
+                    FieldPath.of("members", uid), memberEntry(name, photoUrl, upiId, avatar, joinedVia = invite.code),
                 ).await()
             }
             Outcome.Success(invite.groupId)

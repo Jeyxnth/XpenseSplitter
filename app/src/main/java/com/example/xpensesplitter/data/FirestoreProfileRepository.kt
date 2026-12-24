@@ -2,6 +2,7 @@ package com.example.xpensesplitter.data
 
 import com.example.xpensesplitter.di.ApplicationScope
 import com.example.xpensesplitter.domain.Validation
+import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.UserProfile
 import com.example.xpensesplitter.domain.repository.Live
 import com.example.xpensesplitter.domain.repository.ProfileRepository
@@ -31,7 +32,7 @@ class FirestoreProfileRepository @Inject constructor(
     override fun observeProfile(uid: String): Flow<Live<UserProfile>> =
         db.collection(Col.USERS).document(uid).live { it.toUserProfile() }
 
-    override fun updateProfile(uid: String, name: String, upiId: String?) {
+    override fun updateProfile(uid: String, name: String, upiId: String?, avatar: Avatar?) {
         val cleanName = Validation.cleanName(name)
         val cleanUpi = upiId?.trim()?.takeIf { it.isNotEmpty() }
         val user = auth.currentUser
@@ -43,6 +44,7 @@ class FirestoreProfileRepository @Inject constructor(
                     "email" to user?.email,
                     "photoUrl" to user?.photoUrl?.toString(),
                     "upiId" to cleanUpi,
+                    "avatar" to avatar?.encode(),
                     "updatedAt" to FieldValue.serverTimestamp(),
                 ),
                 SetOptions.merge(),
@@ -65,6 +67,7 @@ class FirestoreProfileRepository @Inject constructor(
                         doc.reference,
                         FieldPath.of("members", uid, "name"), cleanName,
                         FieldPath.of("members", uid, "upiId"), cleanUpi,
+                        FieldPath.of("members", uid, "avatar"), avatar?.encode(),
                     )
                 }
                 failures.watch(WriteKind.PROFILE, batch.commit())

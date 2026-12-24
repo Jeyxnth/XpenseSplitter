@@ -45,13 +45,20 @@ service cloud.firestore {
       return code is string && code.matches('^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$');
     }
 
+    // A painted avatar: "COLOUR:MOTIF", both from fixed lists.
+    function validAvatar(v) {
+      return v == null || (v is string
+        && v.matches('^(MARIGOLD|PEACOCK|RANI|LEAF|SKY|BRICK):(INITIAL|FLOWER|SUN|STAR|PAISLEY|MOON)$'));
+    }
+
     function validMemberEntry(m) {
       return m is map
         && m.keys().hasAll(['name'])
-        && m.keys().hasOnly(['name', 'photoUrl', 'upiId', 'joinedVia'])
+        && m.keys().hasOnly(['name', 'photoUrl', 'upiId', 'avatar', 'joinedVia'])
         && isString(m.name, 1, 60)
         && isOptionalString(m.get('photoUrl', null), 2048)
-        && validUpi(m.get('upiId', null));
+        && validUpi(m.get('upiId', null))
+        && validAvatar(m.get('avatar', null));
     }
 
     function groupPath(groupId) {
@@ -71,11 +78,12 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if signedIn() && uid() == userId;
       allow create, update: if signedIn() && uid() == userId
-        && request.resource.data.keys().hasOnly(['name', 'email', 'photoUrl', 'upiId', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'email', 'photoUrl', 'upiId', 'avatar', 'updatedAt'])
         && isString(request.resource.data.name, 1, 60)
         && isOptionalString(request.resource.data.get('email', null), 320)
         && isOptionalString(request.resource.data.get('photoUrl', null), 2048)
-        && validUpi(request.resource.data.get('upiId', null));
+        && validUpi(request.resource.data.get('upiId', null))
+        && validAvatar(request.resource.data.get('avatar', null));
       allow delete: if false;
     }
 

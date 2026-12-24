@@ -5,6 +5,9 @@ import com.example.xpensesplitter.domain.SplitCalculator
 import com.example.xpensesplitter.domain.SplitOutcome
 import com.example.xpensesplitter.domain.SplitSpec
 import com.example.xpensesplitter.domain.SplitType
+import com.example.xpensesplitter.domain.model.Avatar
+import com.example.xpensesplitter.domain.model.AvatarColour
+import com.example.xpensesplitter.domain.model.AvatarMotif
 import com.example.xpensesplitter.domain.model.Category
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.Group
@@ -20,8 +23,18 @@ object SampleData {
     const val ME = "u-priya"
     private val today = LocalDate.now()
 
+    val myAvatar = Avatar(AvatarColour.RANI, AvatarMotif.FLOWER)
+
+    private val avatars = mapOf(
+        ME to myAvatar,
+        "u-asha" to Avatar(AvatarColour.MARIGOLD, AvatarMotif.SUN),
+        "u-rahul" to Avatar(AvatarColour.PEACOCK, AvatarMotif.PAISLEY),
+        "u-kabir" to Avatar(AvatarColour.LEAF, AvatarMotif.INITIAL),
+        "u-dev" to Avatar(AvatarColour.SKY, AvatarMotif.MOON),
+    )
+
     private fun member(uid: String, name: String, current: Boolean = true, upi: String? = null) =
-        uid to Member(uid, name, null, upi, current)
+        uid to Member(uid, name, null, upi, current, avatars[uid])
 
     val goa = Group(
         id = "goa-trip-dec",

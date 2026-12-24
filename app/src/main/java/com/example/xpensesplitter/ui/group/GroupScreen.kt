@@ -30,7 +30,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,7 +62,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import com.example.xpensesplitter.R
+import com.example.xpensesplitter.ui.components.PaintedAvatar
+import com.example.xpensesplitter.ui.components.PlaqueButton
+import com.example.xpensesplitter.ui.components.screenGround
+import com.example.xpensesplitter.ui.theme.PaintName
 import com.example.xpensesplitter.domain.Money
 import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.BalanceBoardContent
@@ -112,7 +116,9 @@ fun GroupScreen(
 
     StatusBarIconsFor(if (scrolled) MaterialTheme.colorScheme.surfaceContainer else paint.board)
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.screenGround(),
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             Column {
@@ -155,12 +161,11 @@ fun GroupScreen(
         },
         floatingActionButton = {
             if (group != null) {
-                ExtendedFloatingActionButton(
+                PlaqueButton(
+                    text = stringResource(R.string.group_add_expense),
+                    icon = Icons.Outlined.Add,
+                    paint = Xpense.colors.paint(PaintName.MARIGOLD),
                     onClick = onAddExpense,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.group_add_expense)) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 )
             }
         },
@@ -453,6 +458,7 @@ private fun MemberBalanceRow(m: MemberBalanceUi) {
         else -> stringResource(R.string.member_settled) to MaterialTheme.colorScheme.onSurfaceVariant
     }
     val name = if (m.hasLeft) stringResource(R.string.member_left, m.name) else m.name
+    val avatarName = m.realName
     Row(
         Modifier
             .fillMaxWidth()
@@ -462,6 +468,8 @@ private fun MemberBalanceRow(m: MemberBalanceUi) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
+        PaintedAvatar(m.avatar, avatarName, 36.dp)
+        Spacer(Modifier.width(12.dp))
         Text(
             name,
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (m.isMe) FontWeight.Medium else FontWeight.Normal),

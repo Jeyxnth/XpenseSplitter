@@ -2,6 +2,7 @@ package com.example.xpensesplitter.ui.group
 
 import com.example.xpensesplitter.domain.BalanceCalculator
 import com.example.xpensesplitter.domain.SettlementPlanner
+import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Category
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.Group
@@ -53,6 +54,9 @@ data class MemberBalanceUi(
     val isMe: Boolean,
     val hasLeft: Boolean,
     val balancePaise: Long,
+    val avatar: Avatar = Avatar.defaultFor(uid),
+    /** The person's own name, for the avatar's initial even when [name] reads "You". */
+    val realName: String = name,
 )
 
 data class PaymentUi(
@@ -150,6 +154,8 @@ object GroupMapper {
                     isMe = uid == me,
                     hasLeft = uid !in group.memberIds,
                     balancePaise = b,
+                    avatar = group.members[uid]?.avatar ?: Avatar.defaultFor(uid),
+                    realName = group.nameOf(uid),
                 )
             }
             .sortedWith(compareByDescending<MemberBalanceUi> { it.isMe }.thenByDescending { kotlin.math.abs(it.balancePaise) }.thenBy { it.name })

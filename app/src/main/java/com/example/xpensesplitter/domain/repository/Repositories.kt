@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.domain.repository
 
+import com.example.xpensesplitter.domain.model.Avatar
 import com.example.xpensesplitter.domain.model.Expense
 import com.example.xpensesplitter.domain.model.ExpenseDraft
 import com.example.xpensesplitter.domain.model.Group
@@ -73,7 +74,7 @@ interface AuthRepository {
 interface ProfileRepository {
     fun observeProfile(uid: String): Flow<Live<UserProfile>>
     /** Saves locally right away and syncs; also updates the user's entry in each current group. */
-    fun updateProfile(uid: String, name: String, upiId: String?)
+    fun updateProfile(uid: String, name: String, upiId: String?, avatar: Avatar?)
 }
 
 interface GroupRepository {
@@ -81,13 +82,13 @@ interface GroupRepository {
     fun observeGroup(groupId: String): Flow<Live<Group>>
 
     /** Works offline. Returns the new group id. */
-    fun createGroup(uid: String, creatorName: String, creatorPhotoUrl: String?, creatorUpi: String?, name: String): String
+    fun createGroup(uid: String, creatorName: String, creatorPhotoUrl: String?, creatorUpi: String?, creatorAvatar: Avatar?, name: String): String
 
     /** Needs a connection. */
     suspend fun previewInvite(code: String): Outcome<InvitePreview>
 
     /** Needs a connection. */
-    suspend fun joinGroup(uid: String, name: String, photoUrl: String?, upiId: String?, invite: InvitePreview): Outcome<String>
+    suspend fun joinGroup(uid: String, name: String, photoUrl: String?, upiId: String?, avatar: Avatar?, invite: InvitePreview): Outcome<String>
 
     fun renameGroup(group: Group, newName: String)
     fun leaveGroup(groupId: String, uid: String)

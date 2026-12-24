@@ -27,3 +27,21 @@
 - Why: there is one top-level destination; tabs would be empty.
 - Rejected: Home · Activity · Profile tabs; an activity feed is out of scope.
 - Rests on: brief, Features
+
+## 2026-12-24 · Profiles use painted avatars, not photos
+- Decided by: the designer
+- Why: no paid Firebase Storage plan and nothing personal to store; a colour and motif fit the signboard look.
+- Rejected: small photos in Firestore (more data per member, moderation questions); Firebase Storage (needs the Blaze plan).
+- Rests on: the designer's answer on 2026-12-24.
+
+## 2026-12-24 · The app keeps following the phone's text size
+- Decided by: the designer
+- Why: "keep it at 100" referred to the screenshots; people who set larger text still get it.
+- Rejected: locking the app at 100%, which shuts out people who need large text.
+- Rests on: the designer's answer on 2026-12-24.
+
+## 2026-12-24 · Lorry-art frame, Rozha One wordmark, plaque buttons, block-print ground
+- Decided by: the designer
+- Why: requested in review of the first screenshots; extends the signboard direction toward Punjabi lorry art.
+- Rejected: Yatra One, Bungee Shade and Modak for the wordmark.
+- Rests on: the designer's review on 2026-12-24.

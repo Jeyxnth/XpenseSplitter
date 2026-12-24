@@ -22,10 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -43,8 +39,8 @@ import com.example.xpensesplitter.ui.theme.Xpense
 import kotlin.math.abs
 
 /**
- * A signboard: a flat field of [paint] with a pinstripe set in from the edge.
- * Content is drawn in the paint's ink. Callers pad for the status bar with [topInset].
+ * A signboard: a flat field of [paint] inside a painted lorry frame, with a fringe hanging
+ * below it. Content is drawn in the paint's ink.
  */
 @Composable
 fun Board(
@@ -52,35 +48,38 @@ fun Board(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val stripe = with(LocalDensity.current) { 1.5.dp.toPx() }
-    val inset = with(LocalDensity.current) { 8.dp.toPx() }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .background(paint.board)
-            .drawBehind {
-                drawRect(
-                    color = paint.ink.copy(alpha = 0.30f),
-                    topLeft = Offset(inset, inset),
-                    size = Size(size.width - inset * 2, size.height - inset * 2),
-                    style = Stroke(width = stripe),
+    Column(modifier.fillMaxWidth()) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .background(paint.board)
+                .lorryFrame(paint),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides paint.ink) {
+                Column(
+                    Modifier.padding(horizontal = LorryFrameInset + 10.dp, vertical = LorryFrameInset + 6.dp),
+                    content = content,
                 )
-            },
-    ) {
-        CompositionLocalProvider(LocalContentColor provides paint.ink) {
-            Column(Modifier.padding(horizontal = 28.dp, vertical = 28.dp), content = content)
+            }
         }
+        LorryFringe(paint)
     }
 }
 
 /** Board lettering: the text, with a solid signwriter's shade 2dp right and down. */
 @Composable
-fun ShadedText(text: String, style: TextStyle, paint: Paint, modifier: Modifier = Modifier) {
+fun ShadedText(
+    text: String,
+    style: TextStyle,
+    paint: Paint,
+    modifier: Modifier = Modifier,
+    shade: androidx.compose.ui.graphics.Color = paint.shade,
+) {
     Box(modifier) {
         Text(
             text = text,
             style = style,
-            color = paint.shade,
+            color = shade,
             modifier = Modifier.offset(x = 2.dp, y = 2.dp).semantics { },
         )
         Text(text = text, style = style, color = paint.ink)
