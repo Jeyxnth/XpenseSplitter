@@ -213,9 +213,6 @@
     <string name="cancel">Cancel</string>
 
     <!-- Not built yet -->
-    <string name="not_built_title">Coming in the next build</string>
-    <string name="not_built_body">This screen isn\'t built yet. Go back to keep using the app.</string>
-    <string name="screen_group_settings">Group settings</string>
 
     <!-- Write failures and settle-up notes -->
     <string name="write_failed_denied">A change wasn\'t saved: the server didn\'t accept it. It may have been changed by someone else.</string>
@@ -322,4 +319,42 @@
     <string name="join_preview_label">You\'re about to join</string>
     <string name="join_button">Join %1$s</string>
     <string name="join_privacy">The group will see your name, your colour and your UPI ID if you\'ve added one.</string>
+    <!-- Group settings -->
+    <string name="settings_title">Group settings</string>
+    <string name="settings_gone">This group isn\'t here any more. It may have been deleted, or you\'re no longer in it.</string>
+    <string name="settings_name">Name</string>
+    <string name="settings_name_label">Group name</string>
+    <string name="settings_save_name">Save name</string>
+    <string name="settings_renamed">Renamed to %s</string>
+    <string name="settings_members">People</string>
+    <string name="settings_member_you">%s (you)</string>
+    <string name="settings_made_group">Made the group</string>
+    <string name="settings_you_owe">you owe %s</string>
+    <string name="settings_you_get_back">you get back %s</string>
+    <string name="settings_remove">Remove</string>
+    <string name="settings_remove_needs_settled">You can remove someone once they\'re settled up.</string>
+    <string name="settings_remove_title">Remove %s?</string>
+    <string name="settings_remove_body">%s won\'t see this group any more. Their past expenses stay, under their name.</string>
+    <string name="settings_removed">Removed %s</string>
+    <string name="settings_leave">Leave group</string>
+    <string name="settings_leave_owe">You can leave once you\'ve paid back %s. Settle up first.</string>
+    <string name="settings_leave_owed">You can leave once you\'ve got back %s. Settle up first.</string>
+    <string name="settings_leave_title">Leave %s?</string>
+    <string name="settings_leave_body">You won\'t see this group any more. Your past expenses stay so everyone\'s totals still add up. Someone can invite you back.</string>
+    <string name="settings_left">You left %s</string>
+    <string name="settings_creator_cant_leave">You made this group, so you can delete it but not leave it.</string>
+    <string name="settings_delete">Delete group</string>
+    <string name="settings_delete_finish">Finish deleting</string>
+    <string name="settings_delete_unfinished">Deleting this group didn\'t finish. Finish it below.</string>
+    <string name="settings_delete_title">Delete %s for everyone?</string>
+    <plurals name="settings_delete_body">
+        <item quantity="one">This removes all its expenses, payments and history. It can\'t be undone.</item>
+        <item quantity="other">This removes all its expenses, payments and history for all %d people. It can\'t be undone.</item>
+    </plurals>
+    <string name="settings_delete_confirm">Delete</string>
+    <string name="settings_deleting">Deleting…</string>
+    <string name="settings_deleted">Deleted %s</string>
+    <string name="settings_delete_needs_connection">Deleting needs a connection.</string>
+    <string name="settings_delete_offline">The connection dropped. Nothing is lost; finish deleting when you\'re back online.</string>
+    <string name="settings_delete_failed">Deleting didn\'t finish. Try again.</string>
 </resources>

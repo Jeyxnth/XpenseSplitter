@@ -63,6 +63,8 @@ import com.example.xpensesplitter.ui.expense.AddExpenseRoute
 import com.example.xpensesplitter.ui.expense.ExpenseDetailsRoute
 import com.example.xpensesplitter.ui.group.GroupScreen
 import com.example.xpensesplitter.ui.invite.InviteRoute
+import com.example.xpensesplitter.ui.settings.GroupSettingsEvent
+import com.example.xpensesplitter.ui.settings.GroupSettingsRoute
 import com.example.xpensesplitter.ui.invite.JoinRoute
 import com.example.xpensesplitter.ui.group.GroupScreenState
 import com.example.xpensesplitter.ui.group.GroupViewModel
@@ -191,7 +193,26 @@ fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinC
                     )
                 }
                 entry<InviteKey> { key -> InviteRoute(key.groupId, ::back) }
-                entry<GroupSettingsKey> { NotBuilt(R.string.screen_group_settings, ::back) }
+                entry<GroupSettingsKey> { key ->
+                    GroupSettingsRoute(
+                        groupId = key.groupId,
+                        onBack = ::back,
+                        onEvent = { e ->
+                            when (e) {
+                                is GroupSettingsEvent.Renamed -> message = UiMessage(context.getString(R.string.settings_renamed, e.name))
+                                is GroupSettingsEvent.Removed -> message = UiMessage(context.getString(R.string.settings_removed, e.name))
+                                is GroupSettingsEvent.Left, is GroupSettingsEvent.Deleted -> {
+                                    // The group is gone for me: go Home, not back to its screens.
+                                    while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+                                    message = UiMessage(
+                                        if (e is GroupSettingsEvent.Left) context.getString(R.string.settings_left, e.groupName)
+                                        else context.getString(R.string.settings_deleted, (e as GroupSettingsEvent.Deleted).groupName),
+                                    )
+                                }
+                            }
+                        },
+                    )
+                }
             },
         )
     }
@@ -320,39 +341,4 @@ private fun ProfileRoute(snackbar: SnackbarHostState, onBack: () -> Unit) {
         onSave = vm::save,
         onSignOut = vm::signOut,
     )
-}
-
-/** Stand-in for screens still to be built, so every button leads somewhere with a way back. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun NotBuilt(title: Int, onBack: () -> Unit) {
-    val bar = Xpense.colors.bar
-    StatusBarIconsFor(bar.board)
-    Scaffold(
-        modifier = Modifier.screenGround(),
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = bar.board,
-                    titleContentColor = bar.ink,
-                    navigationIconContentColor = bar.ink,
-                ),
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(stringResource(R.string.not_built_title), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.not_built_body), style = MaterialTheme.typography.bodyLarge)
-        }
-    }
 }

@@ -57,3 +57,21 @@
 - Why: people can enter wrong amounts or claim a payment they didn't make. Bank SMS can't be read (Play policy, privacy, spoofable) and UPI apps give no proof for person-to-person payments, so the check is social and enforced by the server.
 - Rejected: reading SMS; trusting the UPI app's response; a UPI reference number field (left out for now).
 - Rests on: firestore.rules (settlements status, activity log with before/after snapshots checked against the real document).
+
+## 2026-12-24 · Expenses whose payers or shares don't add up to the amount are left out when read
+- Decided by: Claude (default)
+- Why: firestore.rules cannot sum a map, so a faulty client could store such an expense; counting it would leave balances not adding up to zero for everyone in the group.
+- Rejected: counting it anyway; showing it with a warning (left for later if it ever happens).
+- Rests on: Validation.isConsistentExpense, LedgerPropertyTest.
+
+## 2026-12-24 · Leaving and removing need a zero balance; the creator deletes instead of leaving
+- Decided by: Claude (default)
+- Why: a person who leaves with money owed would leave the others' totals unsettled with nobody to settle with. The rules already stop the creator leaving, because only the creator can delete the group.
+- Rejected: leaving with a balance and a warning; handing the group to another member.
+- Rests on: firestore.rules (group update), GroupSettingsMapperTest.
+
+## 2026-12-24 · A group whose delete didn't finish is hidden from members and shown to its creator to finish
+- Decided by: Claude (default)
+- Why: a half-deleted group is missing some of its expenses, so its numbers would mislead members; the creator needs it to finish the delete.
+- Rejected: hiding it from everyone (the creator couldn't finish); showing it to everyone.
+- Rests on: FirestoreGroupRepository.deleteGroup, HomeViewModel.

@@ -54,6 +54,8 @@ data class Group(
     val inviteCode: String,
     val createdAt: Instant?,
     val hasPendingWrites: Boolean = false,
+    /** The creator started deleting the group and it hasn't finished. */
+    val deleting: Boolean = false,
 ) {
     /** Current members, sorted by name so lists and leftover paise are stable. */
     val currentMembers: List<Member>

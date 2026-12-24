@@ -85,7 +85,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BlackBar(title: Int, onBack: () -> Unit) {
+internal fun BlackBar(title: Int, onBack: () -> Unit) {
     val bar = Xpense.colors.bar
     StatusBarIconsFor(bar.board)
     TopAppBar(

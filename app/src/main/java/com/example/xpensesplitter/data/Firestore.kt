@@ -147,6 +147,7 @@ internal fun DocumentSnapshot.toGroup(): Group? {
         members = members,
         inviteCode = getString("inviteCode") ?: "",
         createdAt = getTimestamp("createdAt").toInstant(),
+        deleting = getBoolean("deleting") == true,
         hasPendingWrites = metadata.hasPendingWrites(),
     )
 }

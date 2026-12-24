@@ -53,11 +53,13 @@ class HomeViewModel @Inject constructor(
             when (live) {
                 Live.Loading -> flowOf(HomeContent.Loading)
                 is Live.Failed -> flowOf(HomeContent.Error)
-                is Live.Ready -> if (live.value.isEmpty()) {
+                // A group its creator started deleting is hidden from everyone else; the creator
+                // still sees it so they can finish the delete.
+                is Live.Ready -> live.value.filter { !it.deleting || it.isCreator(s.uid) }.let { visible -> if (visible.isEmpty()) {
                     flowOf(HomeContent.Ready(emptyList()))
                 } else {
-                    combine(live.value.map { summaryOf(it, s.uid) }) { HomeContent.Ready(it.toList()) }
-                }
+                    combine(visible.map { summaryOf(it, s.uid) }) { HomeContent.Ready(it.toList()) }
+                } }
             }
         }
     }
