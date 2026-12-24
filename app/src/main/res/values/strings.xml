@@ -215,14 +215,111 @@
     <!-- Not built yet -->
     <string name="not_built_title">Coming in the next build</string>
     <string name="not_built_body">This screen isn\'t built yet. Go back to keep using the app.</string>
-    <string name="screen_add_expense">Add expense</string>
-    <string name="screen_expense">Expense</string>
-    <string name="screen_invite">Invite people</string>
-    <string name="screen_join">Join a group</string>
     <string name="screen_group_settings">Group settings</string>
 
     <!-- Write failures and settle-up notes -->
     <string name="write_failed_denied">A change wasn\'t saved: the server didn\'t accept it. It may have been changed by someone else.</string>
     <string name="write_failed_other">A change couldn\'t be saved. Try again.</string>
     <string name="settle_only_between_others">You\'re settled up. Others in the group settle between themselves.</string>
+
+    <!-- Add / edit expense -->
+    <string name="add_title_new">Add expense</string>
+    <string name="add_title_edit">Edit expense</string>
+    <string name="add_close">Close without saving</string>
+    <string name="add_unavailable">This expense can\'t be edited. It may have been deleted, or only the person who added it and the group\'s creator can change it.</string>
+    <string name="add_amount">Amount</string>
+    <string name="add_what">What was it for?</string>
+    <string name="add_what_hint">Dinner, cab, groceries…</string>
+    <string name="add_date">Date: %1$s</string>
+    <string name="add_paid_by">Paid by</string>
+    <string name="add_several_paid">Several people</string>
+    <string name="add_split">Split</string>
+    <string name="add_note_header">Note</string>
+    <string name="add_note">Add a note (optional)</string>
+    <string name="add_save">Save expense</string>
+    <string name="add_save_changes">Save changes</string>
+    <string name="add_shares_unit">shares</string>
+    <string name="add_left">%1$s left to split</string>
+    <string name="add_over">%1$s more than the amount</string>
+    <string name="add_percent_left">%1$s%% left to split</string>
+    <string name="add_percent_over">%1$s%% over 100%%</string>
+    <string name="add_payers_left">%1$s still to account for</string>
+    <string name="add_payers_over">%1$s more than the amount</string>
+    <string name="add_value_invalid">Check the numbers: one of them isn\'t a valid amount.</string>
+    <string name="add_err_amount">Enter how much it cost.</string>
+    <string name="add_err_too_large">That amount is too large.</string>
+    <string name="add_err_title">Say what it was for, so everyone recognises it.</string>
+    <string name="add_err_nobody">Tick at least one person to share it.</string>
+    <string name="add_err_split">The split doesn\'t add up to the amount yet.</string>
+    <string name="add_err_payers">What each person paid doesn\'t add up to the amount yet.</string>
+    <string name="add_saved">Added %1$s</string>
+    <string name="add_saved_edit">Saved changes to %1$s</string>
+    <string name="add_unchanged">Nothing changed</string>
+    <string name="ok">OK</string>
+    <string name="split_equal">Equally</string>
+    <string name="split_exact">Amounts</string>
+    <string name="split_percent">%</string>
+    <string name="split_shares">Shares</string>
+    <string name="cat_general">General</string>
+    <string name="cat_food">Food</string>
+    <string name="cat_groceries">Groceries</string>
+    <string name="cat_travel">Travel</string>
+    <string name="cat_stay">Stay</string>
+    <string name="cat_rent">Rent</string>
+    <string name="cat_utilities">Bills</string>
+    <string name="cat_fun">Fun</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_other">Other</string>
+
+    <!-- Expense details -->
+    <string name="details_edit">Edit expense</string>
+    <string name="details_delete">Delete expense</string>
+    <string name="details_gone">This expense isn\'t here any more.</string>
+    <string name="details_gone_by">%1$s deleted this expense. It still shows in the group\'s list as deleted.</string>
+    <string name="details_paid_by">Paid by</string>
+    <string name="details_split">Split</string>
+    <string name="details_note">Note</string>
+    <string name="details_history">History</string>
+    <string name="details_added_by">Added by %1$s · %2$s</string>
+    <string name="details_edited_by">%1$s edited it · %2$s</string>
+    <string name="details_not_involved">You\'re not part of this one</string>
+    <string name="details_you_lent">You lent %1$s</string>
+    <string name="details_you_owe">Your share: you owe %1$s</string>
+    <string name="details_even">You paid your own share</string>
+    <string name="details_effect_up">Your balance went up by %1$s</string>
+    <string name="details_effect_down">Your balance went down by %1$s</string>
+    <string name="details_deleted">Deleted %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="change_amount">Amount %1$s → %2$s</string>
+    <string name="change_payers">Who paid: %1$s → %2$s</string>
+    <string name="change_shares">The split changed</string>
+    <string name="change_shares_mine">Your share %1$s → %2$s</string>
+    <string name="change_title">Renamed from “%1$s”</string>
+    <string name="change_date">Date %1$s → %2$s</string>
+    <string name="change_category">Category %1$s → %2$s</string>
+    <string name="change_note">Note changed</string>
+    <string name="change_note_added">Note added</string>
+    <string name="change_note_removed">Note removed</string>
+
+    <!-- Invite and join -->
+    <string name="invite_title">Invite people</string>
+    <string name="invite_board_label">Code to join %1$s</string>
+    <string name="invite_qr_desc">QR code to join %1$s</string>
+    <string name="invite_qr_help">Friends can scan this with XpenseSplitter, or type the code under Join.</string>
+    <string name="invite_share">Share invite</string>
+    <string name="invite_copy">Copy code</string>
+    <string name="invite_copied">Code copied</string>
+    <string name="invite_share_title">Invite to the group</string>
+    <string name="invite_share_text">Join “%1$s” on XpenseSplitter so we can split costs. Open the app, tap Join and enter %2$s</string>
+    <string name="join_title">Join a group</string>
+    <string name="join_body">Enter the 8-character code someone shared, or scan their QR code.</string>
+    <string name="join_code">Invite code</string>
+    <string name="join_scan">Scan a QR code</string>
+    <string name="join_err_code">That doesn\'t look like a code. Codes have 8 letters and numbers, like ABCD-EFGH.</string>
+    <string name="join_err_not_found">No group has that code. Check it with the person who shared it.</string>
+    <string name="join_err_offline">You\'re offline. Joining needs a connection.</string>
+    <string name="join_err_other">Couldn\'t join right now. Try again.</string>
+    <string name="join_preview_label">You\'re about to join</string>
+    <string name="join_button">Join %1$s</string>
+    <string name="join_privacy">The group will see your name, your colour and your UPI ID if you\'ve added one.</string>
 </resources>

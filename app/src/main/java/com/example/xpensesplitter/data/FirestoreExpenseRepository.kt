@@ -117,7 +117,7 @@ class FirestoreExpenseRepository @Inject constructor(
         _pendingDeletes.update { it + expenseId }
         deleteJobs.remove(expenseId)?.cancel()
         deleteJobs[expenseId] = scope.launch {
-            delay(UNDO_WINDOW_MS)
+            delay(ExpenseRepository.UNDO_WINDOW_MS)
             deleteJobs.remove(expenseId)
             val ref = expenses(groupId).document(expenseId)
             val doc = current(ref)
@@ -193,6 +193,5 @@ class FirestoreExpenseRepository @Inject constructor(
         private val SNAPSHOT_FIELDS = setOf("title", "amountPaise", "paidBy", "shares", "splitType", "category", "note", "date")
 
         /** Matches the snackbar's long duration closely enough; the snackbar is the visible timer. */
-        const val UNDO_WINDOW_MS = 6_000L
     }
 }

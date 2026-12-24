@@ -51,12 +51,13 @@ class GroupViewModel @AssistedInject constructor(
             expenses.observeExpenses(groupId),
             expenses.observeSettlements(groupId),
             expenses.observeActivity(groupId),
-        ) { g, e, st, a ->
+            expenses.pendingDeletes,
+        ) { g, e, st, a, pending ->
             when {
                 g is Live.Failed || e is Live.Failed || st is Live.Failed -> GroupScreenState.Error
                 g is Live.Ready && e is Live.Ready && st is Live.Ready -> GroupScreenState.Ready(
                     GroupMapper.map(
-                        g.value, e.value, st.value, s.uid, you, youLower,
+                        g.value, e.value.filter { it.id !in pending }, st.value, s.uid, you, youLower,
                         // The log is extra: the group still shows if it can't be read.
                         activity = (a as? Live.Ready)?.value.orEmpty(),
                     ),

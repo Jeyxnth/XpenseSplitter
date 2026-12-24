@@ -126,5 +126,18 @@ internal fun Exception.toAuthError(): AuthError = when (this) {
     is FirebaseTooManyRequestsException -> AuthError.TOO_MANY_ATTEMPTS
     is FirebaseNetworkException -> AuthError.NETWORK
     is FirebaseAuthException -> AuthError.UNKNOWN
-    else -> AuthError.UNKNOWN
+    // Some network failures arrive as a plain FirebaseException ("An internal error has
+    // occurred. [ Failed to connect to … ]"), not FirebaseNetworkException.
+    else -> if (looksLikeNoConnection()) AuthError.NETWORK else AuthError.UNKNOWN
+}
+
+private fun Throwable.looksLikeNoConnection(): Boolean {
+    var t: Throwable? = this
+    while (t != null) {
+        if (t is java.io.IOException) return true
+        val m = t.message.orEmpty()
+        if ("Failed to connect" in m || "Unable to resolve host" in m || "timeout" in m.lowercase()) return true
+        t = t.cause
+    }
+    return false
 }

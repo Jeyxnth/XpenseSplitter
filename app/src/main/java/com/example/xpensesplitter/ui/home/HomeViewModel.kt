@@ -64,8 +64,8 @@ class HomeViewModel @Inject constructor(
 
     /** One group's line on Home, kept live. Shows 0 until that group's ledger has loaded. */
     private fun summaryOf(group: Group, me: String): Flow<GroupSummary> =
-        combine(expenses.observeExpenses(group.id), expenses.observeSettlements(group.id)) { e, st ->
-            val ex = (e as? Live.Ready)?.value.orEmpty()
+        combine(expenses.observeExpenses(group.id), expenses.observeSettlements(group.id), expenses.pendingDeletes) { e, st, pending ->
+            val ex = (e as? Live.Ready)?.value.orEmpty().filter { it.id !in pending }
             val se = (st as? Live.Ready)?.value.orEmpty()
             val balance = BalanceCalculator.balances(ex.map { it.toLedger() }, se.countedLedger(), group.memberIds.toSet())[me] ?: 0L
             GroupSummary(

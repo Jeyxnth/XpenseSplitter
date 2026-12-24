@@ -100,6 +100,11 @@ interface GroupRepository {
 }
 
 interface ExpenseRepository {
+    companion object {
+        /** How long a deleted expense can be brought back; the Undo snackbar shows for exactly this long. */
+        const val UNDO_WINDOW_MS = 10_000L
+    }
+
     fun observeExpenses(groupId: String): Flow<Live<List<Expense>>>
     fun observeSettlements(groupId: String): Flow<Live<List<Settlement>>>
 

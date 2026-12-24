@@ -1,5 +1,8 @@
 package com.example.xpensesplitter.ui.nav
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.example.xpensesplitter.ui.components.LocalAppSnackbar
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +19,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -52,7 +57,13 @@ import com.example.xpensesplitter.domain.repository.WriteFailures
 import com.example.xpensesplitter.ui.components.StatusBarIconsFor
 import com.example.xpensesplitter.ui.components.screenGround
 import com.example.xpensesplitter.ui.components.solidFieldColors
+import com.example.xpensesplitter.domain.repository.ExpenseRepository
+import com.example.xpensesplitter.ui.expense.AddExpenseEvent
+import com.example.xpensesplitter.ui.expense.AddExpenseRoute
+import com.example.xpensesplitter.ui.expense.ExpenseDetailsRoute
 import com.example.xpensesplitter.ui.group.GroupScreen
+import com.example.xpensesplitter.ui.invite.InviteRoute
+import com.example.xpensesplitter.ui.invite.JoinRoute
 import com.example.xpensesplitter.ui.group.GroupScreenState
 import com.example.xpensesplitter.ui.group.GroupViewModel
 import com.example.xpensesplitter.ui.home.HomeScreen
@@ -70,17 +81,28 @@ import kotlinx.coroutines.launch
  * raised as a screen closes (Settle up → "Sent to Kabir to confirm") shows on the screen below.
  */
 @Composable
-fun AppNav(uid: String, writeFailures: WriteFailures) {
+fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinCodeUsed: () -> Unit) {
     val backStack = rememberNavBackStack(HomeKey)
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     // A message to show after a screen closes; shown by whichever screen is now on top.
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<UiMessage?>(null) }
     LaunchedEffect(message) {
-        message?.let {
+        message?.let { m ->
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(it)
+            val show = suspend { snackbar.showSnackbar(m.text, actionLabel = m.actionLabel, duration = if (m.visibleMs != null) SnackbarDuration.Indefinite else SnackbarDuration.Short) }
+            // A timed message (Undo) stays exactly as long as its action works, then closes itself.
+            val result = if (m.visibleMs != null) withTimeoutOrNull(m.visibleMs) { show() } else show()
+            if (result == SnackbarResult.ActionPerformed) m.onAction?.invoke()
             message = null
+        }
+    }
+
+    // An invite link opened from outside (a scanned QR) goes straight to Join.
+    LaunchedEffect(joinCode) {
+        if (joinCode != null) {
+            backStack.add(JoinKey(joinCode))
+            onJoinCodeUsed()
         }
     }
 
@@ -97,41 +119,91 @@ fun AppNav(uid: String, writeFailures: WriteFailures) {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 
-    NavDisplay(
-        backStack = backStack,
-        onBack = { back() },
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-        ),
-        entryProvider = entryProvider {
-            entry<HomeKey> { HomeRoute(snackbar, backStack) }
-            entry<ProfileKey> { ProfileRoute(snackbar, onBack = ::back) }
-            entry<GroupKey> { key -> GroupRoute(key, snackbar, backStack, onBack = ::back) }
-            entry<SettleKey> { key ->
-                SettleUpRoute(
-                    groupId = key.groupId,
-                    otherUid = key.otherUid,
-                    onBack = ::back,
-                    onRecorded = { e ->
-                        back()
-                        val amount = Money.format(e.amountPaise)
-                        val text = when (e.direction) {
-                            SettleDirection.I_PAY -> context.getString(R.string.settle_sent_to_confirm, e.otherName)
-                            SettleDirection.I_RECEIVE -> context.getString(R.string.settle_recorded_received, e.otherName, amount)
-                        }
-                        message = text
-                    },
-                )
-            }
-            entry<JoinKey> { NotBuilt(R.string.screen_join, ::back) }
-            entry<AddExpenseKey> { NotBuilt(R.string.screen_add_expense, ::back) }
-            entry<ExpenseKey> { NotBuilt(R.string.screen_expense, ::back) }
-            entry<InviteKey> { NotBuilt(R.string.screen_invite, ::back) }
-            entry<GroupSettingsKey> { NotBuilt(R.string.screen_group_settings, ::back) }
-        },
-    )
+    CompositionLocalProvider(LocalAppSnackbar provides snackbar) {
+        NavDisplay(
+            backStack = backStack,
+            onBack = { back() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                entry<HomeKey> { HomeRoute(snackbar, backStack) }
+                entry<ProfileKey> { ProfileRoute(snackbar, onBack = ::back) }
+                entry<GroupKey> { key -> GroupRoute(key, snackbar, backStack, onBack = ::back) }
+                entry<SettleKey> { key ->
+                    SettleUpRoute(
+                        groupId = key.groupId,
+                        otherUid = key.otherUid,
+                        onBack = ::back,
+                        onRecorded = { e ->
+                            back()
+                            val amount = Money.format(e.amountPaise)
+                            val text = when (e.direction) {
+                                SettleDirection.I_PAY -> context.getString(R.string.settle_sent_to_confirm, e.otherName)
+                                SettleDirection.I_RECEIVE -> context.getString(R.string.settle_recorded_received, e.otherName, amount)
+                            }
+                            message = UiMessage(text)
+                        },
+                    )
+                }
+                entry<JoinKey> { key ->
+                    JoinRoute(
+                        initialCode = key.code,
+                        onBack = ::back,
+                        onJoined = { groupId ->
+                            // Join is replaced by the group, so Back from the group goes Home.
+                            back()
+                            backStack.add(GroupKey(groupId))
+                        },
+                    )
+                }
+                entry<AddExpenseKey> { key ->
+                    AddExpenseRoute(
+                        groupId = key.groupId,
+                        expenseId = key.expenseId,
+                        onClose = ::back,
+                        onSaved = { e ->
+                            back()
+                            message = UiMessage(
+                                when (e) {
+                                    is AddExpenseEvent.Saved ->
+                                        context.getString(if (e.edited) R.string.add_saved_edit else R.string.add_saved, e.title)
+                                    AddExpenseEvent.Unchanged -> context.getString(R.string.add_unchanged)
+                                },
+                            )
+                        },
+                    )
+                }
+                entry<ExpenseKey> { key ->
+                    ExpenseDetailsRoute(
+                        groupId = key.groupId,
+                        expenseId = key.expenseId,
+                        onBack = ::back,
+                        onEdit = { backStack.add(AddExpenseKey(key.groupId, key.expenseId)) },
+                        onDeleted = { title, undo ->
+                            back()
+                            message = UiMessage(
+                                context.getString(R.string.details_deleted, title), context.getString(R.string.undo), undo,
+                                visibleMs = ExpenseRepository.UNDO_WINDOW_MS,
+                            )
+                        },
+                    )
+                }
+                entry<InviteKey> { key -> InviteRoute(key.groupId, ::back) }
+                entry<GroupSettingsKey> { NotBuilt(R.string.screen_group_settings, ::back) }
+            },
+        )
+    }
 }
+
+/** A snackbar message, optionally with one action such as Undo. */
+data class UiMessage(
+    val text: String,
+    val actionLabel: String? = null,
+    val onAction: (() -> Unit)? = null,
+    val visibleMs: Long? = null,
+)
 
 @Composable
 private fun HomeRoute(snackbar: SnackbarHostState, backStack: NavBackStack<NavKey>) {
@@ -143,7 +215,7 @@ private fun HomeRoute(snackbar: SnackbarHostState, backStack: NavBackStack<NavKe
         snackbar = snackbar,
         onOpenGroup = { backStack.add(GroupKey(it)) },
         onNewGroup = { creating = true },
-        onJoin = { backStack.add(JoinKey) },
+        onJoin = { backStack.add(JoinKey()) },
         onProfile = { backStack.add(ProfileKey) },
         onRetry = vm::retry,
     )
