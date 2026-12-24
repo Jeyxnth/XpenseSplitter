@@ -1,67 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.xpensesplitter">
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Internet permission for Firebase -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Lets the app see whether any UPI app is installed (Android 11+ package visibility). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="upi" />
+        </intent>
+        <!-- Reminders open WhatsApp directly when it is installed. -->
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+    </queries>
 
     <application
+        android:name=".XpenseApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="33"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.XpenseSplitter.NoActionBar">
+        android:theme="@style/Theme.XpenseSplitter.Starting">
 
-        <!-- Login Activity (Launcher) -->
         <activity
-            android:name=".LoginActivity"
-            android:exported="true">
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Invite QR codes carry xpensesplitter://join/CODE. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="xpensesplitter" android:host="join" />
+            </intent-filter>
         </activity>
-
-        <activity android:name=".SignupActivity" android:exported="false" />
-
-        <activity android:name=".SummaryActivity" android:exported="false" />
-
-        <activity android:name=".JoinGroupActivity" android:exported="false" />
-
-        <activity android:name=".ProfileActivity" android:exported="false" />
-
-
-
-
-        <!-- Signup Activity -->
-        <activity
-            android:name=".SignupActivity"
-            android:exported="false" />
-
-        <!-- Main Activity -->
-        <activity
-            android:name=".MainActivity"
-            android:exported="true" />
-
-        <!-- Create Group Activity -->
-        <activity
-            android:name=".CreateGroupActivity"
-            android:windowSoftInputMode="adjustResize"
-            android:exported="false" />
-
-        <!-- Group Details Activity -->
-        <activity
-            android:name=".GroupDetailsActivity"
-            android:exported="false" />
-
-        <!-- Add Expense Activity -->
-        <activity
-            android:name=".AddExpenseActivity"
-            android:exported="false" />
-
     </application>
-
 </manifest>

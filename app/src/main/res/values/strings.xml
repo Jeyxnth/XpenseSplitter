@@ -1,3 +1,421 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">XpenseSplitter</string>
+
+    <!-- Balance words. %s is a formatted amount like ₹1,240.50 -->
+    <string name="board_owed">You\'re owed</string>
+    <string name="board_owe">You owe</string>
+    <string name="board_settled">You\'re all settled up</string>
+    <string name="row_owed">you\'re owed %s</string>
+    <string name="row_owe">you owe %s</string>
+    <string name="row_settled">settled</string>
+    <string name="row_lent">you lent %s</string>
+    <string name="row_borrowed">you owe %s</string>
+    <string name="row_not_involved">not involved</string>
+    <string name="member_gets_back">gets back %s</string>
+    <string name="member_owes">owes %s</string>
+    <string name="member_you_owe">owe %s</string>
+    <string name="member_you_get_back">get back %s</string>
+    <string name="member_settled">settled</string>
+    <string name="you">You</string>
+    <string name="you_lower">you</string>
+    <string name="member_left">%s (left)</string>
+
+    <!-- TalkBack sentences for the board -->
+    <string name="cd_board_owed">You\'re owed %1$s. %2$s</string>
+    <string name="cd_board_owe">You owe %1$s. %2$s</string>
+    <string name="cd_board_settled">You\'re all settled up. %1$s</string>
+
+    <!-- Home -->
+    <plurals name="across_groups">
+        <item quantity="one">Across %d group</item>
+        <item quantity="other">Across %d groups</item>
+    </plurals>
+    <plurals name="people_count">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <string name="home_new_group">New group</string>
+    <string name="home_join">Join with a code</string>
+    <string name="home_board_no_groups">Nothing shared yet</string>
+    <string name="home_error_body">Check your connection, then try again.</string>
+    <string name="home_profile">Profile</string>
+    <string name="home_loading">Loading your groups</string>
+    <string name="home_empty_title">No groups yet</string>
+    <string name="home_empty_body">Make a group for a trip, a flat or a dinner, then share its code.</string>
+    <string name="home_error">Couldn\'t load your groups.</string>
+    <string name="try_again">Try again</string>
+
+    <!-- Group -->
+    <string name="group_settle_up">Settle up</string>
+    <string name="group_add_expense">Add expense</string>
+    <string name="group_tab_expenses">Expenses</string>
+    <string name="group_tab_balances">Balances</string>
+    <string name="group_invite">Invite people</string>
+    <string name="group_settings">Group settings</string>
+    <string name="group_more">More options</string>
+    <string name="back">Back</string>
+    <string name="group_paid">%1$s paid %2$s</string>
+    <string name="group_settlement">%1$s paid %2$s</string>
+    <string name="group_pay_one">Pay %1$s %2$s</string>
+    <string name="group_pay_two">Pay %1$s %2$s and %3$s %4$s</string>
+    <string name="group_get_one">%1$s owes you %2$s</string>
+    <string name="group_get_two">%1$s and %2$s owe you</string>
+    <string name="group_others_settle">Others in the group still have payments to make.</string>
+    <string name="group_all_settled">Everyone is settled up.</string>
+    <string name="group_just_you_title">It\'s just you so far</string>
+    <string name="group_just_you_body">Share the code so others can join, then add what you\'ve spent.</string>
+    <string name="group_add_anyway">Add an expense anyway</string>
+    <string name="group_empty_title">No expenses yet</string>
+    <string name="group_empty_body">Add the first one: it takes an amount and a title.</string>
+    <string name="group_suggested">Suggested payments</string>
+    <string name="group_members_balances">Everyone\'s balance</string>
+    <string name="cd_payment_line">%1$s pays %2$s %3$s</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="group_load_error">Couldn\'t load this group.</string>
+
+    <!-- Status -->
+    <string name="offline_bar">Offline. Changes will sync when you\'re back.</string>
+    <string name="not_synced">Not synced</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Your profile</string>
+    <string name="profile_name_placeholder">Your name</string>
+    <string name="profile_picture">Your picture</string>
+    <string name="profile_colour">Colour</string>
+    <string name="profile_details">Details</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_upi">UPI ID (optional)</string>
+    <string name="profile_upi_help">People in your groups can see this, so they can pay you.</string>
+    <string name="profile_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="profile_save">Save changes</string>
+    <string name="profile_sign_out">Sign out</string>
+    <string name="colour_marigold">Marigold</string>
+    <string name="colour_peacock">Peacock blue</string>
+    <string name="colour_rani">Rani pink</string>
+    <string name="colour_leaf">Leaf green</string>
+    <string name="colour_sky">Sky blue</string>
+    <string name="colour_brick">Brick red</string>
+
+    <!-- Settle up -->
+    <string name="settle_title">Settle up</string>
+    <string name="settle_you_pay">You pay %1$s</string>
+    <string name="settle_they_pay">%1$s pays you</string>
+    <string name="settle_to_upi">To %1$s</string>
+    <string name="settle_nothing_owed">Nothing is owed between you right now.</string>
+    <string name="settle_amount_label">Amount</string>
+    <string name="settle_owe_total">You owe %1$s %2$s in all. You can pay part of it.</string>
+    <string name="settle_owed_total">%1$s owes you %2$s in all.</string>
+    <string name="settle_amount_empty">Enter an amount</string>
+    <string name="settle_amount_zero">Enter more than ₹0</string>
+    <string name="settle_amount_invalid">Enter an amount like 450 or 450.50</string>
+    <string name="settle_pay_upi">Pay with UPI</string>
+    <string name="settle_pay_help">Your UPI app opens with %1$s and the amount filled in. Check the details, then pay with your PIN.</string>
+    <string name="settle_chooser">Pay with</string>
+    <string name="settle_copy_upi">Copy UPI ID</string>
+    <string name="settle_show_qr">Show QR</string>
+    <string name="settle_copied">UPI ID copied</string>
+    <string name="settle_no_upi_app">There\'s no UPI app on this phone. Copy %1$s\'s UPI ID, or show the QR and pay from another phone.</string>
+    <string name="settle_no_upi_id">%1$s hasn\'t added a UPI ID yet. Pay them another way, then record it below.</string>
+    <string name="settle_other_way_header">Paid another way?</string>
+    <string name="settle_other_way_help">Cash, a bank transfer or a UPI app you opened yourself. Record it so the balances update.</string>
+    <string name="settle_record_paid">Record a payment</string>
+    <string name="settle_received_help">Got the money in cash or by UPI? Record it so the balances update.</string>
+    <string name="settle_record_received">%1$s paid me</string>
+    <string name="settle_confirm_upi_title">Did the payment go through?</string>
+    <string name="settle_confirm_upi_body">Record it only if your UPI app showed your payment of %2$s to %1$s as successful.</string>
+    <string name="settle_confirm_yes_paid">Yes, I paid</string>
+    <string name="settle_confirm_not_yet">Not yet</string>
+    <string name="settle_confirm_title">Record this payment?</string>
+    <string name="settle_confirm_paid_body">You paid %1$s %2$s.</string>
+    <string name="settle_confirm_received_body">%1$s paid you %2$s.</string>
+    <string name="settle_confirm_record">Record it</string>
+    <string name="settle_cancel">Cancel</string>
+    <string name="settle_qr_title">Pay %1$s %2$s</string>
+    <string name="settle_qr_body">Scan with any UPI app to pay.</string>
+    <string name="settle_close">Close</string>
+    <string name="cd_settle_qr">QR code to pay %1$s %2$s by UPI</string>
+    <string name="settle_unavailable">This payment isn\'t available any more. The person may have left the group.</string>
+    <string name="settle_recorded_received">Recorded: %1$s paid you %2$s</string>
+
+    <!-- Payment confirmations and the activity log -->
+    <string name="group_to_confirm_header">Waiting for you to confirm</string>
+    <string name="payment_says_paid">%1$s says they paid you</string>
+    <string name="payment_got_it">Got it</string>
+    <string name="payment_didnt_get">I didn\'t get this</string>
+    <string name="payment_waiting">Waiting for %1$s to confirm</string>
+    <string name="payment_declined">%1$s didn\'t get this payment</string>
+    <string name="payment_cancel">Cancel payment</string>
+    <string name="payment_remove">Remove</string>
+    <string name="decline_title">Didn\'t get this payment?</string>
+    <string name="decline_body">%1$s will see that you didn\'t get %2$s, and the balances stay as they are. You can sort it out together and record it again.</string>
+    <string name="decline_confirm">I didn\'t get it</string>
+    <string name="expense_edited">edited</string>
+    <string name="deleted_row">%1$s deleted %2$s</string>
+    <string name="settle_pending_note">%1$s you paid is waiting for %2$s to confirm.</string>
+    <string name="settle_confirm_waits">%1$s will be asked to confirm it before the balance changes.</string>
+    <string name="settle_sent_to_confirm">Sent to %1$s to confirm</string>
+
+    <!-- Sign in -->
+    <string name="auth_board_sign_in">Welcome back</string>
+    <string name="auth_board_sign_up">Make an account</string>
+    <string name="auth_board_reset">Reset your password</string>
+    <string name="auth_tagline">Split costs with friends, flatmates and trips. See who owes whom at a glance.</string>
+    <string name="auth_name">Your name</string>
+    <string name="auth_name_empty">Enter the name your friends know you by</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_email_invalid">Enter an email like name@example.com</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_password_empty">Enter your password</string>
+    <string name="auth_sign_in">Sign in</string>
+    <string name="auth_create">Create account</string>
+    <string name="auth_send_reset">Send reset link</string>
+    <string name="auth_google">Continue with Google</string>
+    <string name="auth_forgot">Forgot password?</string>
+    <string name="auth_to_sign_up">New here? Make an account</string>
+    <string name="auth_to_sign_in">Back to sign in</string>
+    <string name="auth_reset_sent">If %1$s has an account, a reset link is on its way. Check your inbox.</string>
+    <string name="auth_err_wrong">That email and password don\'t match. Check them and try again.</string>
+    <string name="auth_err_in_use">There\'s already an account with this email. Sign in instead.</string>
+    <string name="auth_err_weak">Pick a stronger password.</string>
+    <string name="auth_err_disabled">This account has been turned off.</string>
+    <string name="auth_err_too_many">Too many tries. Wait a few minutes, then try again.</string>
+    <string name="auth_err_network">You\'re offline. Signing in needs a connection.</string>
+    <string name="auth_err_google_cancelled">Google sign-in was cancelled.</string>
+    <string name="auth_err_google_unavailable">Google sign-in isn\'t available on this phone. Use email instead.</string>
+    <string name="auth_err_unknown">Something went wrong. Try again.</string>
+
+    <!-- Profile errors -->
+    <string name="profile_name_empty">Enter your name</string>
+    <string name="profile_upi_invalid">Enter a UPI ID like name@okbank</string>
+    <string name="profile_saved">Profile saved</string>
+
+    <!-- New group -->
+    <string name="new_group_title">New group</string>
+    <string name="new_group_name">Group name</string>
+    <string name="new_group_hint">A trip, a flat, a dinner…</string>
+    <string name="new_group_create">Create</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Not built yet -->
+
+    <!-- Write failures and settle-up notes -->
+    <string name="write_failed_denied">A change wasn\'t saved: the server didn\'t accept it. It may have been changed by someone else.</string>
+    <string name="write_failed_other">A change couldn\'t be saved. Try again.</string>
+    <string name="settle_only_between_others">You\'re settled up. Others in the group settle between themselves.</string>
+
+    <!-- Add / edit expense -->
+    <string name="add_title_new">Add expense</string>
+    <string name="add_title_edit">Edit expense</string>
+    <string name="add_close">Close without saving</string>
+    <string name="add_unavailable">This expense can\'t be edited. It may have been deleted, or only the person who added it and the group\'s creator can change it.</string>
+    <string name="add_amount">Amount</string>
+    <string name="add_what">What was it for?</string>
+    <string name="add_what_hint">Dinner, cab, groceries…</string>
+    <string name="add_date">Date: %1$s</string>
+    <string name="add_paid_by">Paid by</string>
+    <string name="add_several_paid">Several people</string>
+    <string name="add_split">Split</string>
+    <string name="add_note_header">Note</string>
+    <string name="add_note">Add a note (optional)</string>
+    <string name="add_save">Save expense</string>
+    <string name="add_save_changes">Save changes</string>
+    <string name="add_left">%1$s left to split</string>
+    <string name="add_over">%1$s more than the amount</string>
+    <string name="add_payers_left">%1$s still to account for</string>
+    <string name="add_payers_over">%1$s more than the amount</string>
+    <string name="add_value_invalid">Check the numbers: one of them isn\'t a valid amount.</string>
+    <string name="add_err_amount">Enter how much it cost.</string>
+    <string name="add_err_too_large">That amount is too large.</string>
+    <string name="add_err_title">Say what it was for, so everyone recognises it.</string>
+    <string name="add_err_nobody">Tick at least one person to share it.</string>
+    <string name="add_err_split">The split doesn\'t add up to the amount yet.</string>
+    <string name="add_err_payers">What each person paid doesn\'t add up to the amount yet.</string>
+    <string name="add_saved">Added %1$s</string>
+    <string name="add_saved_edit">Saved changes to %1$s</string>
+    <string name="add_unchanged">Nothing changed</string>
+    <string name="ok">OK</string>
+    <string name="split_equal">Equally</string>
+    <string name="split_exact">Amounts</string>
+    <string name="cat_general">General</string>
+    <string name="cat_food">Food</string>
+    <string name="cat_groceries">Groceries</string>
+    <string name="cat_travel">Travel</string>
+    <string name="cat_stay">Stay</string>
+    <string name="cat_rent">Rent</string>
+    <string name="cat_utilities">Bills</string>
+    <string name="cat_fun">Fun</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_other">Other</string>
+
+    <!-- Expense details -->
+    <string name="details_edit">Edit expense</string>
+    <string name="details_delete">Delete expense</string>
+    <string name="details_gone">This expense isn\'t here any more.</string>
+    <string name="details_gone_by">%1$s deleted this expense. It still shows in the group\'s list as deleted.</string>
+    <string name="details_paid_by">Paid by</string>
+    <string name="details_split">Split</string>
+    <string name="details_note">Note</string>
+    <string name="details_history">History</string>
+    <string name="details_added_by">Added by %1$s · %2$s</string>
+    <string name="details_edited_by">%1$s edited it · %2$s</string>
+    <string name="details_not_involved">You\'re not part of this one</string>
+    <string name="details_you_lent">You lent %1$s</string>
+    <string name="details_you_owe">Your share: you owe %1$s</string>
+    <string name="details_even">You paid your own share</string>
+    <string name="details_effect_up">Your balance went up by %1$s</string>
+    <string name="details_effect_down">Your balance went down by %1$s</string>
+    <string name="details_deleted">Deleted %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="change_amount">Amount %1$s → %2$s</string>
+    <string name="change_payers">Who paid: %1$s → %2$s</string>
+    <string name="change_shares">The split changed</string>
+    <string name="change_shares_mine">Your share %1$s → %2$s</string>
+    <string name="change_title">Renamed from “%1$s”</string>
+    <string name="change_date">Date %1$s → %2$s</string>
+    <string name="change_category">Category %1$s → %2$s</string>
+    <string name="change_note">Note changed</string>
+    <string name="change_note_added">Note added</string>
+    <string name="change_note_removed">Note removed</string>
+
+    <!-- Invite and join -->
+    <string name="invite_title">Invite people</string>
+    <string name="invite_board_label">Code to join %1$s</string>
+    <string name="invite_qr_desc">QR code to join %1$s</string>
+    <string name="invite_qr_help">Friends can scan this with XpenseSplitter, or type the code under Join.</string>
+    <string name="invite_share">Share invite</string>
+    <string name="invite_copy">Copy code</string>
+    <string name="invite_copied">Code copied</string>
+    <string name="invite_share_title">Invite to the group</string>
+    <string name="invite_share_text">Join “%1$s” on XpenseSplitter so we can split costs. Open the app, tap Join and enter %2$s</string>
+    <string name="join_title">Join a group</string>
+    <string name="join_body">Enter the 8-character code someone shared, or scan their QR code.</string>
+    <string name="join_code">Invite code</string>
+    <string name="join_scan">Scan a QR code</string>
+    <string name="join_err_code">That doesn\'t look like a code. Codes have 8 letters and numbers, like ABCD-EFGH.</string>
+    <string name="join_err_not_found">No group has that code. Check it with the person who shared it.</string>
+    <string name="join_err_offline">You\'re offline. Joining needs a connection.</string>
+    <string name="join_err_other">Couldn\'t join right now. Try again.</string>
+    <string name="join_preview_label">You\'re about to join</string>
+    <string name="join_button">Join %1$s</string>
+    <string name="join_privacy">The group will see your name, your colour and your UPI ID if you\'ve added one.</string>
+    <!-- Group settings -->
+    <string name="settings_title">Group settings</string>
+    <string name="settings_gone">This group isn\'t here any more. It may have been deleted, or you\'re no longer in it.</string>
+    <string name="settings_name">Name</string>
+    <string name="settings_name_label">Group name</string>
+    <string name="settings_save_name">Save name</string>
+    <string name="settings_renamed">Renamed to %s</string>
+    <string name="settings_members">People</string>
+    <string name="settings_member_you">%s (you)</string>
+    <string name="settings_made_group">Made the group</string>
+    <string name="settings_you_owe">you owe %s</string>
+    <string name="settings_you_get_back">you get back %s</string>
+    <string name="settings_remove">Remove</string>
+    <string name="settings_remove_needs_settled">You can remove someone once they\'re settled up.</string>
+    <string name="settings_remove_title">Remove %s?</string>
+    <string name="settings_remove_body">%s won\'t see this group any more. Their past expenses stay, under their name.</string>
+    <string name="settings_removed">Removed %s</string>
+    <string name="settings_leave">Leave group</string>
+    <string name="settings_leave_owe">You can leave once you\'ve paid back %s. Settle up first.</string>
+    <string name="settings_leave_owed">You can leave once you\'ve got back %s. Settle up first.</string>
+    <string name="settings_leave_title">Leave %s?</string>
+    <string name="settings_leave_body">You won\'t see this group any more. Your past expenses stay so everyone\'s totals still add up. Someone can invite you back.</string>
+    <string name="settings_left">You left %s</string>
+    <string name="settings_creator_cant_leave">You made this group, so you can delete it but not leave it.</string>
+    <string name="settings_delete">Delete group</string>
+    <string name="settings_delete_finish">Finish deleting</string>
+    <string name="settings_delete_unfinished">Deleting this group didn\'t finish. Finish it below.</string>
+    <string name="settings_delete_title">Delete %s for everyone?</string>
+    <plurals name="settings_delete_body">
+        <item quantity="one">This removes all its expenses, payments and history. It can\'t be undone.</item>
+        <item quantity="other">This removes all its expenses, payments and history for all %d people. It can\'t be undone.</item>
+    </plurals>
+    <string name="settings_delete_confirm">Delete</string>
+    <string name="settings_deleting">Deleting…</string>
+    <string name="settings_deleted">Deleted %s</string>
+    <string name="settings_delete_needs_connection">Deleting needs a connection.</string>
+    <string name="settings_delete_offline">The connection dropped. Nothing is lost; finish deleting when you\'re back online.</string>
+    <string name="settings_delete_failed">Deleting didn\'t finish. Try again.</string>
+    <string name="add_discard_title">Discard this expense?</string>
+    <string name="add_discard_edit_title">Discard your changes?</string>
+    <string name="add_discard">Discard</string>
+    <string name="add_keep_editing">Keep editing</string>
+    <plurals name="group_pay_many">
+        <item quantity="one">Pay %1$s %2$s and %3$d other</item>
+        <item quantity="other">Pay %1$s %2$s and %3$d others</item>
+    </plurals>
+    <plurals name="group_get_many">
+        <item quantity="one">%1$s and %2$d other owe you</item>
+        <item quantity="other">%1$s and %2$d others owe you</item>
+    </plurals>
+    <plurals name="auth_password_short">
+        <item quantity="one">Use at least %1$d character</item>
+        <item quantity="other">Use at least %1$d characters</item>
+    </plurals>
+    <plurals name="auth_password_hint">
+        <item quantity="one">At least %1$d character</item>
+        <item quantity="other">At least %1$d characters</item>
+    </plurals>
+    <!-- Main tabs, People and Activity -->
+    <string name="tab_home">Home</string>
+    <string name="tab_groups">Groups</string>
+    <string name="tab_activity">Activity</string>
+    <string name="home_greeting">Hi, %1$s</string>
+    <string name="home_greeting_plain">Hi there</string>
+    <string name="hero_owe_part">You owe %1$s</string>
+    <string name="hero_owed_part">Owed to you %1$s</string>
+    <string name="home_people">People</string>
+    <string name="home_people_empty_title">All square with everyone</string>
+    <string name="home_people_empty_body">When you owe someone or they owe you, they show up here.</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_see_all">See all activity</string>
+    <string name="person_in">in %1$s</string>
+    <string name="activity_empty_title">Nothing yet</string>
+    <string name="activity_empty_body">Expenses and payments from all your groups show up here.</string>
+    <string name="feed_added">%1$s added %2$s</string>
+    <string name="feed_edited">%1$s edited %2$s</string>
+    <string name="feed_deleted">%1$s deleted %2$s</string>
+    <string name="feed_paid">%1$s paid %2$s</string>
+    <string name="feed_paid_waiting">%1$s says they paid %2$s</string>
+    <string name="feed_paid_declined">%1$s\'s payment to %2$s wasn\'t received</string>
+    <string name="feed_you_lower">you</string>
+    <string name="feed_waiting">waiting to be confirmed</string>
+    <string name="time_just_now">just now</string>
+    <string name="time_minutes">%1$dm ago</string>
+    <string name="time_hours">%1$dh ago</string>
+    <string name="person_owes_you">%1$s owes you</string>
+    <string name="person_you_owe">You owe %1$s</string>
+    <string name="person_by_group">By group</string>
+    <string name="person_settle">Settle up</string>
+    <string name="remind_whatsapp">Remind on WhatsApp</string>
+    <string name="remind_chooser">Send a reminder</string>
+    <!-- Repeating expenses -->
+    <string name="repeat_never">Doesn\'t repeat</string>
+    <string name="repeat_weekly">Every week</string>
+    <string name="repeat_monthly">Every month</string>
+    <string name="repeat_weekly_help">Added again every %1$s. Next: %2$s.</string>
+    <string name="repeat_monthly_help">Added again on the %1$s of each month. Next: %2$s.</string>
+    <string name="repeat_tag_weekly">Repeats weekly</string>
+    <string name="repeat_tag_monthly">Repeats monthly</string>
+    <string name="repeat_tag">Repeating</string>
+    <string name="settings_repeating">Repeating expenses</string>
+    <string name="settings_repeating_line">%1$s · %2$s · next %3$s</string>
+    <string name="settings_repeating_stop">Stop</string>
+    <string name="settings_repeating_paused">Paused: someone in it has left the group</string>
+    <string name="settings_stop_title">Stop repeating %1$s?</string>
+    <string name="settings_stop_body">No more copies will be added. The ones already added stay.</string>
+    <!-- About, privacy and licences -->
+    <string name="about_header">About</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_licences">Open-source licences</string>
+    <string name="about_licences_intro">XpenseSplitter is built with these fonts and libraries.</string>
+    <string name="about_show_licence">Show licence</string>
+    <string name="about_hide_licence">Hide licence</string>
+    <string name="about_version">XpenseSplitter %1$s</string>
+    <string name="about_copyright">© %1$s %2$s</string>
 </resources>
