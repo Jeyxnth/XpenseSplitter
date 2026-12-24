@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.ui.components
 
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -209,7 +210,7 @@ fun PlaqueButton(
     ) {
         Row(
             Modifier
-                .offset(push, push)
+                .offset { IntOffset(push.roundToPx(), push.roundToPx()) }
                 .drawWithCache {
                     // The shadow stays put while the plaque moves into it.
                     val outline = shape.createOutline(size, layoutDirection, this)

@@ -1,5 +1,10 @@
 package com.example.xpensesplitter.ui.auth
 
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import androidx.compose.ui.res.pluralStringResource
+import androidx.credentials.exceptions.NoCredentialException
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -95,6 +100,9 @@ private suspend fun googleIdToken(context: Context): String? {
         GoogleIdTokenCredential.createFrom(result.credential.data).idToken
     } catch (_: GetCredentialCancellationException) {
         null
+    } catch (_: NoCredentialException) {
+        // No Google account on this phone: the same answer as Google sign-in being unavailable.
+        ""
     } catch (_: Exception) {
         ""
     }
@@ -115,6 +123,12 @@ fun AuthScreen(
     val bar = Xpense.colors.bar
     val focus = LocalFocusManager.current
     StatusBarIconsFor(bar.board)
+    // Back from "Make an account" or "Reset password" returns to sign in instead of closing the app.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state.mode != AuthMode.SIGN_IN,
+        onBackCompleted = { onMode(AuthMode.SIGN_IN) },
+    )
     Column(
         Modifier
             .fillMaxSize()
@@ -184,9 +198,9 @@ fun AuthScreen(
                     visualTransformation = PasswordVisualTransformation(),
                     isError = state.passwordProblem != null,
                     supportingText = when {
-                        state.passwordProblem != null && state.mode == AuthMode.SIGN_UP -> { { Text(stringResource(R.string.auth_password_short, AuthViewModel.MIN_PASSWORD)) } }
+                        state.passwordProblem != null && state.mode == AuthMode.SIGN_UP -> { { Text(pluralStringResource(R.plurals.auth_password_short, AuthViewModel.MIN_PASSWORD, AuthViewModel.MIN_PASSWORD)) } }
                         state.passwordProblem != null -> { { Text(stringResource(R.string.auth_password_empty)) } }
-                        state.mode == AuthMode.SIGN_UP -> { { Text(stringResource(R.string.auth_password_hint, AuthViewModel.MIN_PASSWORD)) } }
+                        state.mode == AuthMode.SIGN_UP -> { { Text(pluralStringResource(R.plurals.auth_password_hint, AuthViewModel.MIN_PASSWORD, AuthViewModel.MIN_PASSWORD)) } }
                         else -> null
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
@@ -215,7 +229,7 @@ fun AuthScreen(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) {
                 if (state.busy) {
-                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = LocalContentColorOrWhite())
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = localContentColor())
                 } else {
                     Text(
                         stringResource(
@@ -256,7 +270,7 @@ fun AuthScreen(
 }
 
 @Composable
-private fun LocalContentColorOrWhite(): Color = androidx.compose.material3.LocalContentColor.current
+private fun localContentColor(): Color = androidx.compose.material3.LocalContentColor.current
 
 @Composable
 private fun authErrorText(e: AuthError): String = stringResource(

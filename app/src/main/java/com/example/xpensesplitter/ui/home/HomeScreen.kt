@@ -202,7 +202,7 @@ fun HomeScreen(
                 } else {
                     item(key = "header") { SectionHeader(stringResource(R.string.home_groups_header)) }
                     items(c.groups, key = { it.id }) { g ->
-                        Column(rowMotion()) {
+                        Column(Modifier.rowMotion(this)) {
                             GroupRow(g, onClick = { onOpenGroup(g.id) })
                             HorizontalDivider(Modifier.padding(start = 72.dp), color = MaterialTheme.colorScheme.outlineVariant)
                         }

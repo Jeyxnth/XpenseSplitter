@@ -198,13 +198,14 @@ fun StatusBarIconsFor(background: Color) {
  * turned animations off.
  */
 @Composable
-fun LazyItemScope.rowMotion(): Modifier =
+fun Modifier.rowMotion(scope: LazyItemScope): Modifier = with(scope) {
     if (LocalReducedMotion.current) {
-        Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
+        this@rowMotion.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
     } else {
-        Modifier.animateItem(
+        this@rowMotion.animateItem(
             fadeInSpec = tween(150),
             placementSpec = spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold),
             fadeOutSpec = tween(150),
         )
     }
+}

@@ -34,13 +34,14 @@ val Category.icon: ImageVector
         Category.OTHER -> Icons.Outlined.MoreHoriz
     }
 
-private val sameYear = DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())
-private val otherYear = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
+// Built per call so a language change on the phone shows at once.
+private fun sameYear() = DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())
+private fun otherYear() = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
 
 @Composable
 fun dayLabel(date: LocalDate, today: LocalDate = LocalDate.now()): String = when {
     date == today -> stringResource(R.string.today)
     date == today.minusDays(1) -> stringResource(R.string.yesterday)
-    date.year == today.year -> date.format(sameYear)
-    else -> date.format(otherYear)
+    date.year == today.year -> date.format(sameYear())
+    else -> date.format(otherYear())
 }

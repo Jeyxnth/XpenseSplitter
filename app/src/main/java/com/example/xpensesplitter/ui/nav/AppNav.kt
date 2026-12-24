@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.ui.nav
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,7 +39,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -90,7 +90,7 @@ import kotlinx.coroutines.launch
 fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinCodeUsed: () -> Unit) {
     val backStack = rememberNavBackStack(HomeKey)
     val snackbar = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     // A message to show after a screen closes; shown by whichever screen is now on top.
     var message by remember { mutableStateOf<UiMessage?>(null) }
     LaunchedEffect(message) {
@@ -116,7 +116,7 @@ fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinC
     LaunchedEffect(uid) {
         writeFailures.failures.collect { f ->
             snackbar.showSnackbar(
-                context.getString(if (f.error == DataError.PERMISSION_DENIED) R.string.write_failed_denied else R.string.write_failed_other),
+                resources.getString(if (f.error == DataError.PERMISSION_DENIED) R.string.write_failed_denied else R.string.write_failed_other),
             )
         }
     }
@@ -152,8 +152,8 @@ fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinC
                             back()
                             val amount = Money.format(e.amountPaise)
                             val text = when (e.direction) {
-                                SettleDirection.I_PAY -> context.getString(R.string.settle_sent_to_confirm, e.otherName)
-                                SettleDirection.I_RECEIVE -> context.getString(R.string.settle_recorded_received, e.otherName, amount)
+                                SettleDirection.I_PAY -> resources.getString(R.string.settle_sent_to_confirm, e.otherName)
+                                SettleDirection.I_RECEIVE -> resources.getString(R.string.settle_recorded_received, e.otherName, amount)
                             }
                             message = UiMessage(text)
                         },
@@ -180,8 +180,8 @@ fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinC
                             message = UiMessage(
                                 when (e) {
                                     is AddExpenseEvent.Saved ->
-                                        context.getString(if (e.edited) R.string.add_saved_edit else R.string.add_saved, e.title)
-                                    AddExpenseEvent.Unchanged -> context.getString(R.string.add_unchanged)
+                                        resources.getString(if (e.edited) R.string.add_saved_edit else R.string.add_saved, e.title)
+                                    AddExpenseEvent.Unchanged -> resources.getString(R.string.add_unchanged)
                                 },
                             )
                         },
@@ -196,7 +196,7 @@ fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinC
                         onDeleted = { title, undo ->
                             back()
                             message = UiMessage(
-                                context.getString(R.string.details_deleted, title), context.getString(R.string.undo), undo,
+                                resources.getString(R.string.details_deleted, title), resources.getString(R.string.undo), undo,
                                 visibleMs = ExpenseRepository.UNDO_WINDOW_MS,
                             )
                         },
@@ -209,14 +209,14 @@ fun AppNav(uid: String, writeFailures: WriteFailures, joinCode: String?, onJoinC
                         onBack = ::back,
                         onEvent = { e ->
                             when (e) {
-                                is GroupSettingsEvent.Renamed -> message = UiMessage(context.getString(R.string.settings_renamed, e.name))
-                                is GroupSettingsEvent.Removed -> message = UiMessage(context.getString(R.string.settings_removed, e.name))
+                                is GroupSettingsEvent.Renamed -> message = UiMessage(resources.getString(R.string.settings_renamed, e.name))
+                                is GroupSettingsEvent.Removed -> message = UiMessage(resources.getString(R.string.settings_removed, e.name))
                                 is GroupSettingsEvent.Left, is GroupSettingsEvent.Deleted -> {
                                     // The group is gone for me: go Home, not back to its screens.
                                     while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
                                     message = UiMessage(
-                                        if (e is GroupSettingsEvent.Left) context.getString(R.string.settings_left, e.groupName)
-                                        else context.getString(R.string.settings_deleted, (e as GroupSettingsEvent.Deleted).groupName),
+                                        if (e is GroupSettingsEvent.Left) resources.getString(R.string.settings_left, e.groupName)
+                                        else resources.getString(R.string.settings_deleted, (e as GroupSettingsEvent.Deleted).groupName),
                                     )
                                 }
                             }
@@ -298,7 +298,7 @@ private fun GroupRoute(key: GroupKey, snackbar: SnackbarHostState, backStack: Na
     )
     val state by vm.state.collectAsStateWithLifecycle()
     val offline by vm.offline.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     GroupScreen(
         state = state,
@@ -313,14 +313,14 @@ private fun GroupRoute(key: GroupKey, snackbar: SnackbarHostState, backStack: Na
             if (mine != null) {
                 backStack.add(SettleKey(key.groupId, if (mine.fromIsMe) mine.toUid else mine.fromUid))
             } else {
-                scope.launch { snackbar.showSnackbar(context.getString(R.string.settle_only_between_others)) }
+                scope.launch { snackbar.showSnackbar(resources.getString(R.string.settle_only_between_others)) }
             }
         },
         onPayment = { p ->
             when {
                 p.fromIsMe -> backStack.add(SettleKey(key.groupId, p.toUid))
                 p.toIsMe -> backStack.add(SettleKey(key.groupId, p.fromUid))
-                else -> scope.launch { snackbar.showSnackbar(context.getString(R.string.settle_only_between_others)) }
+                else -> scope.launch { snackbar.showSnackbar(resources.getString(R.string.settle_only_between_others)) }
             }
         },
         onInvite = { backStack.add(InviteKey(key.groupId)) },
@@ -340,9 +340,9 @@ private fun GroupRoute(key: GroupKey, snackbar: SnackbarHostState, backStack: Na
 private fun ProfileRoute(snackbar: SnackbarHostState, onBack: () -> Unit) {
     val vm = hiltViewModel<ProfileViewModel>()
     val state by vm.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     LaunchedEffect(vm) {
-        vm.saved.collect { snackbar.showSnackbar(context.getString(R.string.profile_saved)) }
+        vm.saved.collect { snackbar.showSnackbar(resources.getString(R.string.profile_saved)) }
     }
     ProfileScreen(
         state = state.copy(name = vm.nameField ?: state.name, upiId = vm.upiField ?: state.upiId),

@@ -22,7 +22,11 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -43,10 +47,26 @@ internal object Col {
 
 // ------------------------------------------------------------------ flows
 
+/**
+ * A refused read ends a Firestore listener for good. Right after this phone creates or joins a
+ * group, the server can refuse for a moment because that write hasn't reached it yet, so a
+ * refusal is retried a few times (about 3 s in all) before it is shown.
+ */
+private class Refused : Exception()
+
+private fun <T> Flow<Live<T>>.retryRefused(): Flow<Live<T>> =
+    retryWhen { cause, attempt ->
+        (cause is Refused && attempt < 4).also { if (it) delay(300L * (attempt + 1)) }
+    }.catch { e -> if (e is Refused) emit(Live.Failed(DataError.PERMISSION_DENIED)) else throw e }
+
+private fun ProducerScope<*>.refuseOrSend(e: FirebaseFirestoreException, send: () -> Unit) {
+    if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) close(Refused()) else send()
+}
+
 internal fun <T : Any> DocumentReference.live(map: (DocumentSnapshot) -> T?): Flow<Live<T>> = callbackFlow {
     val reg = addSnapshotListener(MetadataChanges.INCLUDE) { snap, e ->
         when {
-            e != null -> trySend(Live.Failed(e.toDataError()))
+            e != null -> refuseOrSend(e) { trySend(Live.Failed(e.toDataError())) }
             snap == null -> Unit
             !snap.exists() -> trySend(Live.Failed(DataError.NOT_FOUND))
             else -> {
@@ -57,12 +77,12 @@ internal fun <T : Any> DocumentReference.live(map: (DocumentSnapshot) -> T?): Fl
         }
     }
     awaitClose { reg.remove() }
-}.distinctUntilChanged()
+}.retryRefused().distinctUntilChanged()
 
 internal fun <T : Any> Query.liveList(map: (DocumentSnapshot) -> T?): Flow<Live<List<T>>> = callbackFlow {
     val reg = addSnapshotListener(MetadataChanges.INCLUDE) { snap, e ->
         when {
-            e != null -> trySend(Live.Failed(e.toDataError()))
+            e != null -> refuseOrSend(e) { trySend(Live.Failed(e.toDataError())) }
             snap != null -> trySend(
                 Live.Ready(
                     snap.documents.mapNotNull(map),
@@ -73,7 +93,7 @@ internal fun <T : Any> Query.liveList(map: (DocumentSnapshot) -> T?): Flow<Live<
         }
     }
     awaitClose { reg.remove() }
-}.distinctUntilChanged()
+}.retryRefused().distinctUntilChanged()
 
 internal fun Throwable.toDataError(): DataError = when (this) {
     is FirebaseFirestoreException -> when (code) {

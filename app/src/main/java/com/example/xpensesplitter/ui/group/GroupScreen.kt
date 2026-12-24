@@ -283,13 +283,13 @@ private fun counterpartyLine(group: GroupUi): String? = when (val c = group.coun
             c.people[0].name, Money.format(c.people[0].amountPaise),
             c.people[1].name, Money.format(c.people[1].amountPaise),
         )
-        else -> stringResource(R.string.group_pay_many, c.people[0].name, Money.format(c.people[0].amountPaise), c.people.size - 1)
+        else -> pluralStringResource(R.plurals.group_pay_many, c.people.size - 1, c.people[0].name, Money.format(c.people[0].amountPaise), c.people.size - 1)
     }
     is Counterparty.Get -> when (c.people.size) {
         0 -> null
         1 -> stringResource(R.string.group_get_one, c.people[0].name, Money.format(c.people[0].amountPaise))
         2 -> stringResource(R.string.group_get_two, c.people[0].name, c.people[1].name)
-        else -> stringResource(R.string.group_get_many, c.people[0].name, c.people.size - 1)
+        else -> pluralStringResource(R.plurals.group_get_many, c.people.size - 1, c.people[0].name, c.people.size - 1)
     }
 }
 
@@ -305,7 +305,7 @@ private fun LazyListScope.expensesTab(
     if (group.toConfirm.isNotEmpty()) {
         item(key = "confirm-h") { SectionHeader(stringResource(R.string.group_to_confirm_header)) }
         items(group.toConfirm, key = { "c-${it.id}" }) { row ->
-            Box(rowMotion()) {
+            Box(Modifier.rowMotion(this)) {
                 ConfirmPaymentItem(row, onConfirm = { onConfirmPayment(row.id) }, onDecline = { onDeclinePayment(row) })
             }
         }
@@ -333,7 +333,7 @@ private fun LazyListScope.expensesTab(
     group.days.forEach { day ->
         item(key = "d-${day.date}") { SectionHeader(dayLabel(day.date)) }
         items(day.rows, key = { it.id }) { row ->
-            Box(rowMotion()) {
+            Box(Modifier.rowMotion(this)) {
                 when (row) {
                     is LedgerRow.ExpenseRow -> ExpenseRowItem(row, onClick = { onOpenExpense(row.id) })
                     is LedgerRow.PaymentRow -> PaymentRowItem(row, onRemove = { onRemovePayment(row.id) })

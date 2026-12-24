@@ -12,7 +12,6 @@
     <string name="row_lent">you lent %s</string>
     <string name="row_borrowed">you owe %s</string>
     <string name="row_not_involved">not involved</string>
-    <string name="row_you_paid_all">you paid for yourself</string>
     <string name="member_gets_back">gets back %s</string>
     <string name="member_owes">owes %s</string>
     <string name="member_you_owe">owe %s</string>
@@ -60,13 +59,10 @@
     <string name="back">Back</string>
     <string name="group_paid">%1$s paid %2$s</string>
     <string name="group_settlement">%1$s paid %2$s</string>
-    <string name="group_settlement_amount">%s</string>
     <string name="group_pay_one">Pay %1$s %2$s</string>
     <string name="group_pay_two">Pay %1$s %2$s and %3$s %4$s</string>
-    <string name="group_pay_many">Pay %1$s %2$s and %3$d others</string>
     <string name="group_get_one">%1$s owes you %2$s</string>
     <string name="group_get_two">%1$s and %2$s owe you</string>
-    <string name="group_get_many">%1$s and %2$d others owe you</string>
     <string name="group_others_settle">Others in the group still have payments to make.</string>
     <string name="group_all_settled">Everyone is settled up.</string>
     <string name="group_just_you_title">It\'s just you so far</string>
@@ -76,12 +72,10 @@
     <string name="group_empty_body">Add the first one: it takes an amount and a title.</string>
     <string name="group_suggested">Suggested payments</string>
     <string name="group_members_balances">Everyone\'s balance</string>
-    <string name="group_payment_line">%1$s → %2$s</string>
     <string name="cd_payment_line">%1$s pays %2$s %3$s</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
     <string name="group_load_error">Couldn\'t load this group.</string>
-    <string name="group_gone">You\'re no longer in %s.</string>
 
     <!-- Status -->
     <string name="offline_bar">Offline. Changes will sync when you\'re back.</string>
@@ -148,7 +142,6 @@
     <string name="settle_close">Close</string>
     <string name="cd_settle_qr">QR code to pay %1$s %2$s by UPI</string>
     <string name="settle_unavailable">This payment isn\'t available any more. The person may have left the group.</string>
-    <string name="settle_recorded_paid">Recorded: you paid %1$s %2$s</string>
     <string name="settle_recorded_received">Recorded: %1$s paid you %2$s</string>
 
     <!-- Payment confirmations and the activity log -->
@@ -180,8 +173,6 @@
     <string name="auth_email_invalid">Enter an email like name@example.com</string>
     <string name="auth_password">Password</string>
     <string name="auth_password_empty">Enter your password</string>
-    <string name="auth_password_short">Use at least %1$d characters</string>
-    <string name="auth_password_hint">At least %1$d characters</string>
     <string name="auth_sign_in">Sign in</string>
     <string name="auth_create">Create account</string>
     <string name="auth_send_reset">Send reset link</string>
@@ -356,4 +347,20 @@
     <string name="add_discard_edit_title">Discard your changes?</string>
     <string name="add_discard">Discard</string>
     <string name="add_keep_editing">Keep editing</string>
+    <plurals name="group_pay_many">
+        <item quantity="one">Pay %1$s %2$s and %3$d other</item>
+        <item quantity="other">Pay %1$s %2$s and %3$d others</item>
+    </plurals>
+    <plurals name="group_get_many">
+        <item quantity="one">%1$s and %2$d other owe you</item>
+        <item quantity="other">%1$s and %2$d others owe you</item>
+    </plurals>
+    <plurals name="auth_password_short">
+        <item quantity="one">Use at least %1$d character</item>
+        <item quantity="other">Use at least %1$d characters</item>
+    </plurals>
+    <plurals name="auth_password_hint">
+        <item quantity="one">At least %1$d character</item>
+        <item quantity="other">At least %1$d characters</item>
+    </plurals>
 </resources>
