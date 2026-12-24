@@ -108,18 +108,6 @@ import com.example.xpensesplitter.ui.theme.Xpense
 import com.example.xpensesplitter.ui.theme.paintNameFor
 import kotlinx.coroutines.launch
 
-/** True when at least one installed app can open a `upi://pay` link. Needs the <queries> entry in the manifest. */
-fun Context.hasUpiApp(): Boolean {
-    val intent = Intent(Intent.ACTION_VIEW, "upi://pay".toUri())
-    val apps = if (Build.VERSION.SDK_INT >= 33) {
-        packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
-    } else {
-        @Suppress("DEPRECATION")
-        packageManager.queryIntentActivities(intent, 0)
-    }
-    return apps.isNotEmpty()
-}
-
 /**
  * Wires the Settle up screen to its ViewModel and to the phone: opening UPI apps,
  * the clipboard, and asking "did it go through?" when the user comes back.
@@ -141,7 +129,7 @@ fun SettleUpRoute(
     val copied = stringResource(R.string.settle_copied)
     val chooserTitle = stringResource(R.string.settle_chooser)
     val remindTitle = stringResource(R.string.remind_chooser)
-    val hasUpiApp = remember { context.hasUpiApp() }
+    val payApps = remember { context.payApps() }
 
     // Ask only after the UPI app actually took over the screen (our activity stopped), so
     // backing out of the app picker doesn't raise the question.
@@ -177,16 +165,25 @@ fun SettleUpRoute(
     SettleUpScreen(
         state = vm.amountField?.let { state.copy(amountText = it) } ?: state,
         snackbar = snackbar,
-        hasUpiApp = hasUpiApp,
+        payApps = payApps,
         onBack = onBack,
         onAmountChange = vm::onAmountChange,
-        onPay = {
+        onPay = { otherApp ->
             val link = state.upiLink
             if (vm.validate() && link != null) {
                 awaitingUpi = true
                 leftForUpi = false
-                val intent = Intent(Intent.ACTION_VIEW, link.toUri())
-                context.startActivity(Intent.createChooser(intent, chooserTitle))
+                // Google Pay first; any UPI app when it isn't installed or the person asks for another.
+                val intent = if (payApps.googlePay && !otherApp) googlePayIntent(link) else upiChooserIntent(link, chooserTitle)
+                context.startActivity(intent)
+            }
+        },
+        onOpenGooglePay = {
+            val intent = context.googlePayHomeIntent()
+            if (vm.validate() && intent != null) {
+                awaitingUpi = true
+                leftForUpi = false
+                context.startActivity(intent)
             }
         },
         onCopyUpi = { id ->
@@ -217,10 +214,13 @@ fun SettleUpRoute(
 fun SettleUpScreen(
     state: SettleUpUiState,
     snackbar: SnackbarHostState,
-    hasUpiApp: Boolean,
+    payApps: PayApps,
     onBack: () -> Unit,
     onAmountChange: (String) -> Unit,
-    onPay: () -> Unit,
+    /** Opens the payment link: in Google Pay, or with [otherApp] in any UPI app the person picks. */
+    onPay: (otherApp: Boolean) -> Unit,
+    /** Opens Google Pay's home screen, when the other person has no UPI ID. */
+    onOpenGooglePay: () -> Unit,
     onCopyUpi: (String) -> Unit,
     /** Returns false when the amount is not valid yet, so the QR isn't shown. */
     onShowQr: () -> Boolean,
@@ -306,23 +306,44 @@ fun SettleUpScreen(
                         }
                     }
                     upiId == null -> {
-                        Note(stringResource(R.string.settle_no_upi_id, state.otherName))
-                    }
-                    else -> {
-                        if (hasUpiApp) {
+                        if (payApps.googlePay) {
                             PlaqueButton(
-                                text = stringResource(R.string.settle_pay_upi),
+                                text = stringResource(R.string.settle_open_gpay),
                                 icon = Icons.Outlined.Send,
                                 paint = null,
-                                onClick = onPay,
+                                onClick = onOpenGooglePay,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Spacer(Modifier.height(12.dp))
                             Text(
-                                stringResource(R.string.settle_pay_help, state.otherName),
+                                stringResource(R.string.settle_open_gpay_help, state.otherName),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        } else {
+                            Note(stringResource(R.string.settle_no_upi_id, state.otherName))
+                        }
+                    }
+                    else -> {
+                        if (payApps.anyUpi) {
+                            PlaqueButton(
+                                text = stringResource(if (payApps.googlePay) R.string.settle_pay_gpay else R.string.settle_pay_upi),
+                                icon = Icons.Outlined.Send,
+                                paint = null,
+                                onClick = { onPay(false) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                stringResource(if (payApps.googlePay) R.string.settle_pay_gpay_help else R.string.settle_pay_help, state.otherName),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (payApps.googlePay && payApps.otherUpi) {
+                                TextButton(onClick = { onPay(true) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                    Text(stringResource(R.string.settle_pay_other_app))
+                                }
+                            }
                         } else {
                             Note(stringResource(R.string.settle_no_upi_app, state.otherName))
                         }

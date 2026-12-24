@@ -116,6 +116,11 @@
     <string name="settle_pay_upi">Pay with UPI</string>
     <string name="settle_pay_help">Your UPI app opens with %1$s and the amount filled in. Check the details, then pay with your PIN.</string>
     <string name="settle_chooser">Pay with</string>
+    <string name="settle_pay_gpay">Pay with Google Pay</string>
+    <string name="settle_pay_gpay_help">Google Pay opens with %1$s and the amount filled in. Check the details, then pay with your PIN.</string>
+    <string name="settle_pay_other_app">Use another UPI app</string>
+    <string name="settle_open_gpay">Open Google Pay</string>
+    <string name="settle_open_gpay_help">%1$s hasn\'t added a UPI ID, so pay them in Google Pay by phone number or QR. When you come back, you can record it here.</string>
     <string name="settle_copy_upi">Copy UPI ID</string>
     <string name="settle_show_qr">Show QR</string>
     <string name="settle_copied">UPI ID copied</string>

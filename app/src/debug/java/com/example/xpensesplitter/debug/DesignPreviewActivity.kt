@@ -1,5 +1,6 @@
 package com.example.xpensesplitter.debug
 
+import com.example.xpensesplitter.ui.settle.PayApps
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -80,7 +81,7 @@ class DesignPreviewActivity : ComponentActivity() {
                             onLicences = {},
                         )
                     }
-                    "settle", "settle_noapp", "settle_noupi", "settle_receive", "settle_confirm", "settle_qr" -> {
+                    "settle", "settle_upi", "settle_noapp", "settle_noupi", "settle_receive", "settle_confirm", "settle_qr" -> {
                         val group = if (screen == "settle_noupi") {
                             SampleData.goa.copy(members = SampleData.goa.members.mapValues { (_, m) -> m.copy(upiId = null) })
                         } else SampleData.goa
@@ -96,10 +97,15 @@ class DesignPreviewActivity : ComponentActivity() {
                         SettleUpScreen(
                             state = state,
                             snackbar = snackbar,
-                            hasUpiApp = screen != "settle_noapp",
+                            payApps = when (screen) {
+                                "settle_noapp" -> PayApps.None
+                                "settle_upi" -> PayApps(googlePay = false, otherUpi = true)
+                                else -> PayApps(googlePay = true, otherUpi = true)
+                            },
                             onBack = {},
                             onAmountChange = { state = state.copy(amountText = it, amountError = null) },
-                            onPay = {},
+                            onPay = { _ -> },
+                            onOpenGooglePay = {},
                             onCopyUpi = {},
                             onShowQr = { true },
                             onRemind = {},

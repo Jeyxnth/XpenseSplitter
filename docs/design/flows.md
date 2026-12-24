@@ -134,7 +134,8 @@ Delete returns to the group and shows a snackbar "Deleted Dinner" with "Undo" fo
 
 1. **Suggested payments involving me**, then the rest of the group's suggestions. Each: "You pay Rahul ₹300".
 2. Tapping a suggestion opens **Record a payment**: from, to, amount (prefilled, editable for partial payments, never above the suggestion without a note "This is more than you owe Rahul").
-3. If the payee has a UPI ID: "Pay ₹300 with a UPI app" opens a `upi://pay` link with payee address, name, amount and a note "XpenseSplitter · Goa trip". "Copy UPI ID" sits beside it because some UPI apps refuse these links. If no UPI app handles the link: "No UPI app found. Copy the UPI ID instead."
+3. If the payee has a UPI ID: "Pay with Google Pay" opens a `upi://pay` link in Google Pay with the payee address, name, amount and the group as the note. "Use another UPI app" offers every other UPI app on the phone. Without Google Pay the button is "Pay with UPI" and opens the app picker. "Copy UPI ID" and "Show QR" sit below, because some UPI apps refuse these links. With no UPI app at all: "There's no UPI app on this phone…"
+   If the payee has no UPI ID and Google Pay is installed: "Open Google Pay" opens it, to pay by phone number or QR. Otherwise: "Kabir hasn't added a UPI ID yet. Pay them another way, then record it below."
 4. After returning from the UPI app, the screen asks "Did the payment go through?" · "Yes, record ₹300" / "Not yet". Nothing is recorded without that tap.
 5. "Record payment" also exists without UPI, for cash.
 6. **History**: recorded payments, newest first, each deletable by whoever recorded it or by the group creator, with undo.
