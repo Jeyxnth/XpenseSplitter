@@ -1,0 +1,286 @@
+package com.example.xpensesplitter.ui.nav
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.example.xpensesplitter.R
+import com.example.xpensesplitter.domain.Money
+import com.example.xpensesplitter.domain.repository.DataError
+import com.example.xpensesplitter.domain.repository.WriteFailures
+import com.example.xpensesplitter.ui.components.StatusBarIconsFor
+import com.example.xpensesplitter.ui.components.screenGround
+import com.example.xpensesplitter.ui.components.solidFieldColors
+import com.example.xpensesplitter.ui.group.GroupScreen
+import com.example.xpensesplitter.ui.group.GroupScreenState
+import com.example.xpensesplitter.ui.group.GroupViewModel
+import com.example.xpensesplitter.ui.home.HomeScreen
+import com.example.xpensesplitter.ui.home.HomeViewModel
+import com.example.xpensesplitter.ui.profile.ProfileScreen
+import com.example.xpensesplitter.ui.profile.ProfileViewModel
+import com.example.xpensesplitter.ui.settle.SettleDirection
+import com.example.xpensesplitter.ui.settle.SettleUpRoute
+import com.example.xpensesplitter.ui.theme.Xpense
+import kotlinx.coroutines.launch
+
+/**
+ * The signed-in app. One back stack per signed-in person: signing out drops it, so the next
+ * person never lands on the last person's screens. One snackbar host is shared, so a message
+ * raised as a screen closes (Settle up → "Sent to Kabir to confirm") shows on the screen below.
+ */
+@Composable
+fun AppNav(uid: String, writeFailures: WriteFailures) {
+    val backStack = rememberNavBackStack(HomeKey)
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    // A message to show after a screen closes; shown by whichever screen is now on top.
+    var message by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(message) {
+        message?.let {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(it)
+            message = null
+        }
+    }
+
+    // Offline writes aren't awaited, so a write the server refuses later is reported here.
+    LaunchedEffect(uid) {
+        writeFailures.failures.collect { f ->
+            snackbar.showSnackbar(
+                context.getString(if (f.error == DataError.PERMISSION_DENIED) R.string.write_failed_denied else R.string.write_failed_other),
+            )
+        }
+    }
+
+    fun back() {
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { back() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<HomeKey> { HomeRoute(snackbar, backStack) }
+            entry<ProfileKey> { ProfileRoute(snackbar, onBack = ::back) }
+            entry<GroupKey> { key -> GroupRoute(key, snackbar, backStack, onBack = ::back) }
+            entry<SettleKey> { key ->
+                SettleUpRoute(
+                    groupId = key.groupId,
+                    otherUid = key.otherUid,
+                    onBack = ::back,
+                    onRecorded = { e ->
+                        back()
+                        val amount = Money.format(e.amountPaise)
+                        val text = when (e.direction) {
+                            SettleDirection.I_PAY -> context.getString(R.string.settle_sent_to_confirm, e.otherName)
+                            SettleDirection.I_RECEIVE -> context.getString(R.string.settle_recorded_received, e.otherName, amount)
+                        }
+                        message = text
+                    },
+                )
+            }
+            entry<JoinKey> { NotBuilt(R.string.screen_join, ::back) }
+            entry<AddExpenseKey> { NotBuilt(R.string.screen_add_expense, ::back) }
+            entry<ExpenseKey> { NotBuilt(R.string.screen_expense, ::back) }
+            entry<InviteKey> { NotBuilt(R.string.screen_invite, ::back) }
+            entry<GroupSettingsKey> { NotBuilt(R.string.screen_group_settings, ::back) }
+        },
+    )
+}
+
+@Composable
+private fun HomeRoute(snackbar: SnackbarHostState, backStack: NavBackStack<NavKey>) {
+    val vm = hiltViewModel<HomeViewModel>()
+    val state by vm.state.collectAsStateWithLifecycle()
+    var creating by rememberSaveable { mutableStateOf(false) }
+    HomeScreen(
+        state = state,
+        snackbar = snackbar,
+        onOpenGroup = { backStack.add(GroupKey(it)) },
+        onNewGroup = { creating = true },
+        onJoin = { backStack.add(JoinKey) },
+        onProfile = { backStack.add(ProfileKey) },
+        onRetry = vm::retry,
+    )
+    if (creating) {
+        NewGroupDialog(
+            onDismiss = { creating = false },
+            onCreate = { name ->
+                vm.createGroup(name)?.let { id ->
+                    creating = false
+                    backStack.add(GroupKey(id))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun NewGroupDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.new_group_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(60) },
+                label = { Text(stringResource(R.string.new_group_name)) },
+                placeholder = { Text(stringResource(R.string.new_group_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (name.isNotBlank()) onCreate(name) }),
+                colors = solidFieldColors(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onCreate(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.new_group_create)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun GroupRoute(key: GroupKey, snackbar: SnackbarHostState, backStack: NavBackStack<NavKey>, onBack: () -> Unit) {
+    val vm = hiltViewModel<GroupViewModel, GroupViewModel.Factory>(
+        key = key.groupId,
+        creationCallback = { it.create(key.groupId) },
+    )
+    val state by vm.state.collectAsStateWithLifecycle()
+    val offline by vm.offline.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    GroupScreen(
+        state = state,
+        offline = offline,
+        snackbar = snackbar,
+        onBack = onBack,
+        onAddExpense = { backStack.add(AddExpenseKey(key.groupId)) },
+        onOpenExpense = { backStack.add(ExpenseKey(key.groupId, it)) },
+        onSettleUp = {
+            // Settle with the first person the plan pairs me with; if I'm square, say so.
+            val mine = (state as? GroupScreenState.Ready)?.group?.suggestions?.firstOrNull { it.fromIsMe || it.toIsMe }
+            if (mine != null) {
+                backStack.add(SettleKey(key.groupId, if (mine.fromIsMe) mine.toUid else mine.fromUid))
+            } else {
+                scope.launch { snackbar.showSnackbar(context.getString(R.string.settle_only_between_others)) }
+            }
+        },
+        onPayment = { p ->
+            when {
+                p.fromIsMe -> backStack.add(SettleKey(key.groupId, p.toUid))
+                p.toIsMe -> backStack.add(SettleKey(key.groupId, p.fromUid))
+                else -> scope.launch { snackbar.showSnackbar(context.getString(R.string.settle_only_between_others)) }
+            }
+        },
+        onInvite = { backStack.add(InviteKey(key.groupId)) },
+        onSettings = { backStack.add(GroupSettingsKey(key.groupId)) },
+        onRetry = vm::retry,
+        onConfirmPayment = vm::confirmPayment,
+        onDeclinePayment = vm::declinePayment,
+        onRemovePayment = vm::removePayment,
+        startOnBalances = key.balances,
+    )
+}
+
+@Composable
+private fun ProfileRoute(snackbar: SnackbarHostState, onBack: () -> Unit) {
+    val vm = hiltViewModel<ProfileViewModel>()
+    val state by vm.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(vm) {
+        vm.saved.collect { snackbar.showSnackbar(context.getString(R.string.profile_saved)) }
+    }
+    ProfileScreen(
+        state = state.copy(name = vm.nameField ?: state.name, upiId = vm.upiField ?: state.upiId),
+        snackbar = snackbar,
+        onBack = onBack,
+        onNameChange = vm::onName,
+        onUpiChange = vm::onUpi,
+        onColour = vm::onColour,
+        onTheme = vm::onTheme,
+        onSave = vm::save,
+        onSignOut = vm::signOut,
+    )
+}
+
+/** Stand-in for screens still to be built, so every button leads somewhere with a way back. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NotBuilt(title: Int, onBack: () -> Unit) {
+    val bar = Xpense.colors.bar
+    StatusBarIconsFor(bar.board)
+    Scaffold(
+        modifier = Modifier.screenGround(),
+        containerColor = Color.Transparent,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = bar.board,
+                    titleContentColor = bar.ink,
+                    navigationIconContentColor = bar.ink,
+                ),
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.not_built_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.not_built_body), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}

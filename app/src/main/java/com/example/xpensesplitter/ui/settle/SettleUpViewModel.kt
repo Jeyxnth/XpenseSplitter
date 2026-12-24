@@ -1,5 +1,8 @@
 package com.example.xpensesplitter.ui.settle
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.xpensesplitter.domain.repository.AuthRepository
@@ -81,14 +84,22 @@ class SettleUpViewModel @AssistedInject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettleUpUiState())
 
+    /**
+     * What the amount field shows, held in Compose state so each keystroke lands on the text the
+     * person just saw. Going round the combined flow first can drop or reorder fast typing.
+     */
+    var amountField by mutableStateOf<String?>(null)
+        private set
+
     fun onAmountChange(text: String) {
         val clean = text.filter { it.isDigit() || it == '.' || it == ',' }.take(16)
+        amountField = clean
         form.update { it.copy(amountText = clean, amountError = null) }
     }
 
     /** Checks the amount before a UPI app opens or a payment is recorded. */
     fun validate(): Boolean {
-        val error = SettleUpMapper.validate(state.value.amountText)
+        val error = SettleUpMapper.validate(amountField ?: state.value.amountText)
         form.update { it.copy(amountError = error) }
         return error == null
     }
@@ -105,7 +116,7 @@ class SettleUpViewModel @AssistedInject constructor(
 
     /** Records the payment the user just confirmed. Never called without their tap. */
     fun onConfirm() {
-        val s = state.value
+        val s = state.value.let { st -> amountField?.let { st.copy(amountText = it) } ?: st }
         val me = (auth.session.value as? Session.SignedIn)?.uid ?: return
         val amount = s.amountPaise ?: return
         val (from, to) = if (s.direction == SettleDirection.I_PAY) me to otherUid else otherUid to me

@@ -158,7 +158,7 @@ fun SettleUpRoute(
     LaunchedEffect(vm) { vm.events.collect { if (it is SettleEvent.Recorded) onRecorded(it) } }
 
     SettleUpScreen(
-        state = state,
+        state = vm.amountField?.let { state.copy(amountText = it) } ?: state,
         snackbar = snackbar,
         hasUpiApp = hasUpiApp,
         onBack = onBack,
