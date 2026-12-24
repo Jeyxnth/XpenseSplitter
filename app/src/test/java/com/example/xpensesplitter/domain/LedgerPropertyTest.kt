@@ -14,19 +14,14 @@ class LedgerPropertyTest {
 
     private val runs = 2_000
 
-    private fun randomSpec(rnd: Random, people: List<String>): SplitSpec {
+    private fun randomSpec(rnd: Random, people: List<String>, total: Long): SplitSpec {
         val subset = people.shuffled(rnd).take(rnd.nextInt(1, people.size + 1))
-        return when (rnd.nextInt(4)) {
-            0 -> SplitSpec.Equal(subset)
-            1 -> SplitSpec.Shares(LinkedHashMap(subset.associateWith { rnd.nextInt(1, 10) }))
-            2 -> {
-                // random basis points that add to 10 000
-                val cuts = (1 until subset.size).map { rnd.nextInt(0, 10_001) }.sorted()
-                val bounds = listOf(0) + cuts + listOf(10_000)
-                SplitSpec.Percent(LinkedHashMap(subset.indices.associate { subset[it] to bounds[it + 1] - bounds[it] }))
-            }
-            else -> SplitSpec.Equal(subset.take(1))
-        }
+        if (rnd.nextBoolean() || total < subset.size) return SplitSpec.Equal(subset)
+        // Exact amounts: random cuts of the total, at least one paisa each.
+        val cuts = (List(subset.size - 1) { rnd.nextLong(1, total) } + 0L + total).sorted()
+        val amounts = LinkedHashMap<String, Long>()
+        subset.forEachIndexed { i, p -> amounts[p] = cuts[i + 1] - cuts[i] }
+        return SplitSpec.Exact(amounts)
     }
 
     private fun randomPayers(rnd: Random, people: List<String>, total: Long): Map<String, Long> {
@@ -50,7 +45,7 @@ class LedgerPropertyTest {
         repeat(runs) { run ->
             val people = (1..rnd.nextInt(1, 9)).map { "u$it" }
             val total = rnd.nextLong(1, if (rnd.nextBoolean()) 10_000 else Money.MAX_PAISE)
-            val spec = randomSpec(rnd, people)
+            val spec = randomSpec(rnd, people, total)
             val outcome = SplitCalculator.split(total, spec)
             assertTrue("run $run: $spec -> $outcome", outcome is SplitOutcome.Ok)
             val shares = (outcome as SplitOutcome.Ok).shares
@@ -66,7 +61,7 @@ class LedgerPropertyTest {
             val people = (1..rnd.nextInt(1, 10)).map { "u$it" }
             val expenses = (0 until rnd.nextInt(0, 12)).map {
                 val total = rnd.nextLong(1, 5_000_000)
-                val shares = (SplitCalculator.split(total, randomSpec(rnd, people)) as SplitOutcome.Ok).shares
+                val shares = (SplitCalculator.split(total, randomSpec(rnd, people, total)) as SplitOutcome.Ok).shares
                 LedgerExpense(paidBy = randomPayers(rnd, people, total), shares = shares)
             }
             val settlements = (0 until rnd.nextInt(0, 4)).mapNotNull {
@@ -95,33 +90,17 @@ class LedgerPropertyTest {
     }
 
     @Test
-    fun `every share is within one paisa of its exact proportion`() {
+    fun `an equal split gives everyone the same to within one paisa, extras in order`() {
         val rnd = Random(20261224)
         repeat(2_000) { run ->
-            val n = rnd.nextInt(1, 9)
-            val people = (1..n).map { "p$it" }
+            val people = (1..rnd.nextInt(1, 9)).map { "p$it" }
             val total = rnd.nextLong(1, 5_000_000)
-            // Weights: equal (all 1), shares (1..999) or percentages that add up to 10 000.
-            val weights: Map<String, Long> = when (rnd.nextInt(3)) {
-                0 -> people.associateWith { 1L }
-                1 -> people.associateWith { rnd.nextLong(1, 1_000) }
-                else -> {
-                    val cuts = (List(n - 1) { rnd.nextInt(0, 10_001) } + 0 + 10_000).sorted()
-                    people.mapIndexed { i, p -> p to (cuts[i + 1] - cuts[i]).toLong() }.toMap()
-                }
-            }
-            val spec = when {
-                weights.values.all { it == 1L } -> SplitSpec.Equal(people)
-                weights.values.sum() == 10_000L && run % 2 == 0 -> SplitSpec.Percent(weights.mapValues { it.value.toInt() })
-                weights.values.all { it <= 999 } -> SplitSpec.Shares(weights.mapValues { it.value.toInt() })
-                else -> SplitSpec.Percent(weights.mapValues { it.value.toInt() })
-            }
-            val shares = (SplitCalculator.split(total, spec) as SplitOutcome.Ok).shares
-            val w = weights.values.sum()
-            for ((p, weight) in weights) {
-                // |share − total × weight / W| < 1 paisa, kept in whole numbers.
-                val diff = (shares[p] ?: 0L) * w - total * weight
-                assertTrue("run $run: $p got ${shares[p]} of $total by $weight/$w", diff > -w && diff < w)
+            val shares = (SplitCalculator.split(total, SplitSpec.Equal(people)) as SplitOutcome.Ok).shares
+            val base = total / people.size
+            val extra = (total % people.size).toInt()
+            people.forEachIndexed { i, p ->
+                val expected = base + if (i < extra) 1 else 0
+                assertEquals("run $run: $p of $total among ${people.size}", expected, shares[p] ?: 0L)
             }
         }
     }

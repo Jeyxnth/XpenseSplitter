@@ -66,15 +66,4 @@ class MoneyTest {
         assertEquals(0L, Money.parse("0"))
         assertEquals(0L, Money.parse("0.00"))
     }
-
-    @Test
-    fun `percent basis points round trip`() {
-        assertEquals(3_333, Money.parsePercent("33.33"))
-        assertEquals(5_000, Money.parsePercent("50"))
-        assertNull(Money.parsePercent("100.01"))
-        assertNull(Money.parsePercent("12.345"))
-        assertEquals("33.33", Money.formatPercent(3_333))
-        assertEquals("50", Money.formatPercent(5_000))
-        assertEquals("0.5", Money.formatPercent(50))
-    }
 }

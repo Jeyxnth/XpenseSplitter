@@ -235,11 +235,8 @@
     <string name="add_note">Add a note (optional)</string>
     <string name="add_save">Save expense</string>
     <string name="add_save_changes">Save changes</string>
-    <string name="add_shares_unit">shares</string>
     <string name="add_left">%1$s left to split</string>
     <string name="add_over">%1$s more than the amount</string>
-    <string name="add_percent_left">%1$s%% left to split</string>
-    <string name="add_percent_over">%1$s%% over 100%%</string>
     <string name="add_payers_left">%1$s still to account for</string>
     <string name="add_payers_over">%1$s more than the amount</string>
     <string name="add_value_invalid">Check the numbers: one of them isn\'t a valid amount.</string>
@@ -255,8 +252,6 @@
     <string name="ok">OK</string>
     <string name="split_equal">Equally</string>
     <string name="split_exact">Amounts</string>
-    <string name="split_percent">%</string>
-    <string name="split_shares">Shares</string>
     <string name="cat_general">General</string>
     <string name="cat_food">Food</string>
     <string name="cat_groceries">Groceries</string>

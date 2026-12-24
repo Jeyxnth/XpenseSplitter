@@ -87,3 +87,9 @@
 - Why: the plaque already has a hard offset shadow, so moving into it reads as a physical press in the lorry-art world; a 0.97 scale fights the fixed shadow.
 - Rejected: the 0.97 spring scale from the first DESIGN.md draft.
 - Rests on: Lorry.kt PlaqueButton.
+
+## 2026-12-24 · Expenses split two ways only: equally or by amounts
+- Decided by: the designer
+- Why: percent and shares were hard to understand; equal covers most bills and amounts covers the rest.
+- Rejected: keeping percent and shares in the form.
+- Rests on: ExpenseForm.kt. Expenses already saved as PERCENT or SHARES still load and count, and open as amounts when edited; firestore.rules still accepts those types, so no rules deploy is needed.

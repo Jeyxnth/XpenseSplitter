@@ -48,29 +48,16 @@ class ExpenseFormLogicTest {
         assertEquals(mapOf("a" to 6_000L, "b" to 4_000L), ok(f.copy(payerAmounts = mapOf("a" to "60", "b" to "40"))).paidBy)
     }
 
-    @Test fun `editing recovers weights and percentages from stored paise`() {
+    @Test fun `expenses saved as shares or percentages open as amounts and are unchanged`() {
         val shares = mapOf("a" to 50_000L, "b" to 25_000L, "c" to 25_000L)
         val e = Expense("e", "Villa", 1_00_000, mapOf("a" to 1_00_000L), shares, SplitType.SHARES, Category.STAY, null, day, "a", null, null)
-        val f = ExpenseFormLogic.fromExpense(e)
-        assertEquals(SplitType.SHARES, f.splitType)
-        assertEquals(mapOf("a" to "2", "b" to "1", "c" to "1"), f.values)
-        assertTrue(ExpenseFormLogic.sameAs(ok(f.copy()), e))
-
-        val p = ExpenseFormLogic.fromExpense(e.copy(splitType = SplitType.PERCENT))
-        assertEquals(mapOf("a" to "50", "b" to "25", "c" to "25"), p.values)
-    }
-
-    @Test fun `weights that can't be recovered open as exact amounts with the same paise`() {
-        val shares = mapOf("a" to 3_334L, "b" to 3_333L, "c" to 3_333L)
-        val e = Expense("e", "Cab", 10_000, mapOf("a" to 10_000L), shares, SplitType.SHARES, Category.TRAVEL, null, day, "a", null, null)
-        val f = ExpenseFormLogic.fromExpense(e)
-        assertEquals(SplitType.EXACT, f.splitType)
-        assertEquals(shares, ok(f).shares)
-    }
-
-    @Test fun `percentages worked back always add up to 100`() {
-        val bp = ExpenseFormLogic.percentBack(mapOf("a" to 3_334L, "b" to 3_333L, "c" to 3_333L), 10_000)
-        assertEquals(10_000, bp.values.sum())
+        for (old in listOf(e, e.copy(splitType = SplitType.PERCENT))) {
+            val f = ExpenseFormLogic.fromExpense(old)
+            assertEquals(SplitType.EXACT, f.splitType)
+            assertEquals(mapOf("a" to "500", "b" to "250", "c" to "250"), f.values)
+            assertEquals(shares, ok(f).shares)
+            assertTrue(ExpenseFormLogic.sameAs(ok(f), old))
+        }
     }
 
     @Test fun preview_matches_what_is_saved_including_leftover_paise() {
@@ -78,8 +65,8 @@ class ExpenseFormLogicTest {
         val p = ExpenseFormLogic.preview(f, listOf("a", "b", "c"))!!
         assertEquals(10_000L, p.values.sum())
         assertEquals(listOf(3334L, 3333L, 3333L), listOf(p["a"], p["b"], p["c"]))
-        val shares = f.copy(amountText = "3000", splitType = SplitType.SHARES, values = mapOf("a" to "2", "b" to "1", "c" to "0"))
-        assertEquals(mapOf("a" to 200_000L, "b" to 100_000L), ExpenseFormLogic.preview(shares, listOf("a", "b", "c")))
+        val exact = f.copy(amountText = "3000", splitType = SplitType.EXACT, values = mapOf("a" to "2000", "b" to "1000", "c" to ""))
+        assertEquals(mapOf("a" to 200_000L, "b" to 100_000L), ExpenseFormLogic.preview(exact, listOf("a", "b", "c")))
         assertEquals(null, ExpenseFormLogic.preview(f.copy(amountText = ""), listOf("a", "b", "c")))
     }
 }

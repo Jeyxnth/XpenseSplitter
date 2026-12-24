@@ -1,10 +1,15 @@
 package com.example.xpensesplitter.domain
 
+/**
+ * How an expense was divided. The app offers equal and exact amounts; PERCENT and SHARES were
+ * offered earlier and stay so expenses saved that way still load. They are stored as paise like
+ * the rest, and open as exact amounts when edited.
+ */
 enum class SplitType { EQUAL, EXACT, PERCENT, SHARES }
 
 /**
- * How an expense is divided. Participant order matters: when paise are left over
- * they are handed out in this order (after largest remainder for percent and shares).
+ * How an expense is divided. Participant order matters: when paise are left over in an equal
+ * split they are handed out in this order.
  */
 sealed interface SplitSpec {
     val type: SplitType
@@ -17,16 +22,6 @@ sealed interface SplitSpec {
     data class Exact(val amounts: Map<String, Long>) : SplitSpec {
         override val type get() = SplitType.EXACT
     }
-
-    /** Basis points per person (1% = 100). Must add up to 10 000. */
-    data class Percent(val basisPoints: Map<String, Int>) : SplitSpec {
-        override val type get() = SplitType.PERCENT
-    }
-
-    /** Whole-number weights per person, for example 2 : 1 : 1. */
-    data class Shares(val weights: Map<String, Int>) : SplitSpec {
-        override val type get() = SplitType.SHARES
-    }
 }
 
 sealed interface SplitError {
@@ -35,12 +30,10 @@ sealed interface SplitError {
     data object NoParticipants : SplitError
     data object DuplicateParticipant : SplitError
     data object NegativeValue : SplitError
-    data object ValueTooLarge : SplitError
     data object NoPayers : SplitError
 
     /** Positive means there is still money to assign; negative means too much is assigned. */
     data class SharesDoNotAddUp(val remainingPaise: Long) : SplitError
-    data class PercentagesDoNotAddUp(val remainingBasisPoints: Int) : SplitError
     data class PayersDoNotAddUp(val remainingPaise: Long) : SplitError
 }
 
@@ -51,18 +44,12 @@ sealed interface SplitOutcome {
 }
 
 object SplitCalculator {
-    const val MAX_SHARE_WEIGHT = 999
-
     fun split(totalPaise: Long, spec: SplitSpec): SplitOutcome {
         if (totalPaise <= 0) return invalid(SplitError.AmountNotPositive)
         if (totalPaise > Money.MAX_PAISE) return invalid(SplitError.AmountTooLarge)
         return when (spec) {
             is SplitSpec.Equal -> equal(totalPaise, spec.participants)
             is SplitSpec.Exact -> exact(totalPaise, spec.amounts)
-            is SplitSpec.Percent -> percent(totalPaise, spec.basisPoints)
-            is SplitSpec.Shares -> weighted(totalPaise, spec.weights.mapValues { it.value.toLong() }, SplitError.ValueTooLarge.takeIf {
-                spec.weights.values.any { w -> w > MAX_SHARE_WEIGHT }
-            })
         }
     }
 
@@ -96,45 +83,6 @@ object SplitCalculator {
         val remaining = total - positive.values.sum()
         if (remaining != 0L) return invalid(SplitError.SharesDoNotAddUp(remaining))
         return SplitOutcome.Ok(LinkedHashMap(positive))
-    }
-
-    private fun percent(total: Long, basisPoints: Map<String, Int>): SplitOutcome {
-        if (basisPoints.values.any { it < 0 }) return invalid(SplitError.NegativeValue)
-        val sum = basisPoints.values.sum()
-        if (sum != 10_000) return invalid(SplitError.PercentagesDoNotAddUp(10_000 - sum))
-        return weighted(total, basisPoints.mapValues { it.value.toLong() }, tooLarge = null)
-    }
-
-    /**
-     * Largest-remainder apportionment: everyone gets floor(total × w / W); the paise
-     * left over go to the largest fractional parts, ties broken by participant order.
-     */
-    private fun weighted(total: Long, weights: Map<String, Long>, tooLarge: SplitError?): SplitOutcome {
-        if (weights.values.any { it < 0 }) return invalid(SplitError.NegativeValue)
-        if (tooLarge != null) return invalid(tooLarge)
-        val active = weights.entries.filter { it.value > 0 }
-        if (active.isEmpty()) return invalid(SplitError.NoParticipants)
-        val weightSum = active.sumOf { it.value }
-
-        data class Part(val index: Int, val uid: String, val floor: Long, val remainder: Long)
-
-        val parts = active.mapIndexed { i, (uid, w) ->
-            val product = Math.multiplyExact(total, w)
-            Part(i, uid, product / weightSum, product % weightSum)
-        }
-        var leftover = total - parts.sumOf { it.floor }
-        val bonus = HashSet<String>()
-        for (p in parts.sortedWith(compareByDescending<Part> { it.remainder }.thenBy { it.index })) {
-            if (leftover == 0L) break
-            bonus += p.uid
-            leftover--
-        }
-        val shares = LinkedHashMap<String, Long>()
-        for (p in parts) {
-            val share = p.floor + if (p.uid in bonus) 1 else 0
-            if (share > 0) shares[p.uid] = share
-        }
-        return SplitOutcome.Ok(shares)
     }
 
     private fun invalid(e: SplitError) = SplitOutcome.Invalid(e)

@@ -22,7 +22,7 @@ data class ExpenseForm(
     val splitType: SplitType = SplitType.EQUAL,
     /** Who shares it, for an equal split. */
     val included: Set<String> = emptySet(),
-    /** What was typed per person for exact (₹), percent (%) or shares (weights). */
+    /** What was typed per person for exact amounts (₹). */
     val values: Map<String, String> = emptyMap(),
     val category: Category = Category.GENERAL,
     val date: LocalDate = LocalDate.now(),
@@ -37,7 +37,6 @@ sealed interface SplitStatus {
     data object NeedAmount : SplitStatus
     /** Positive: still to assign. Negative: too much assigned. */
     data class RupeesLeft(val paise: Long) : SplitStatus
-    data class PercentLeft(val basisPoints: Int) : SplitStatus
     data object Invalid : SplitStatus
 }
 
@@ -51,9 +50,8 @@ object ExpenseFormLogic {
     )
 
     /**
-     * The form for editing [e]. Percentages and share weights aren't stored, only the paise
-     * they produced, so they are worked back from those; if weights can't be recovered the
-     * split opens as exact amounts, which gives the same paise.
+     * The form for editing [e]. Equal splits open as equal; anything else opens as exact
+     * amounts with the stored paise, which includes expenses saved as percentages or shares.
      */
     fun fromExpense(e: Expense): ExpenseForm {
         val base = ExpenseForm(
@@ -66,43 +64,12 @@ object ExpenseFormLogic {
             note = e.note.orEmpty(),
             included = e.shares.keys,
         )
-        return when (e.splitType) {
-            SplitType.EQUAL -> base.copy(splitType = SplitType.EQUAL)
-            SplitType.EXACT -> base.copy(splitType = SplitType.EXACT, values = e.shares.mapValues { Money.toInput(it.value) })
-            SplitType.PERCENT -> {
-                val bp = percentBack(e.shares, e.amountPaise)
-                base.copy(splitType = SplitType.PERCENT, values = bp.mapValues { Money.formatPercent(it.value) })
-            }
-            SplitType.SHARES -> {
-                val weights = weightsBack(e.shares)
-                if (weights == null) {
-                    base.copy(splitType = SplitType.EXACT, values = e.shares.mapValues { Money.toInput(it.value) })
-                } else {
-                    base.copy(splitType = SplitType.SHARES, values = weights.mapValues { it.value.toString() })
-                }
-            }
+        return if (e.splitType == SplitType.EQUAL) {
+            base.copy(splitType = SplitType.EQUAL)
+        } else {
+            base.copy(splitType = SplitType.EXACT, values = e.shares.mapValues { Money.toInput(it.value) })
         }
     }
-
-    /** Percent in basis points, rounded, with the last person absorbing rounding so they sum to 100%. */
-    internal fun percentBack(shares: Map<String, Long>, total: Long): Map<String, Int> {
-        if (total <= 0) return emptyMap()
-        val out = LinkedHashMap<String, Int>()
-        shares.forEach { (uid, p) -> out[uid] = Math.round(p * 10_000.0 / total).toInt() }
-        val diff = 10_000 - out.values.sum()
-        out.keys.lastOrNull()?.let { out[it] = out.getValue(it) + diff }
-        return out
-    }
-
-    /** Smallest whole weights that give exactly these shares, or null if they'd be too large. */
-    internal fun weightsBack(shares: Map<String, Long>): Map<String, Int>? {
-        val g = shares.values.fold(0L) { a, b -> gcd(a, b) }
-        if (g <= 0) return null
-        val w = shares.mapValues { it.value / g }
-        return if (w.values.all { it in 1..SplitCalculator.MAX_SHARE_WEIGHT }) w.mapValues { it.value.toInt() } else null
-    }
-
-    private tailrec fun gcd(a: Long, b: Long): Long = if (b == 0L) a else gcd(b, a % b)
 
     fun payers(form: ExpenseForm, total: Long): Map<String, Long>? =
         form.payerAmounts?.mapValues { Money.parse(it.value.ifBlank { "0" }) ?: return null }?.filterValues { it > 0 }
@@ -110,9 +77,7 @@ object ExpenseFormLogic {
 
     fun spec(form: ExpenseForm, order: List<String>): SplitSpec? = when (form.splitType) {
         SplitType.EQUAL -> SplitSpec.Equal(order.filter { it in form.included })
-        SplitType.EXACT -> SplitSpec.Exact(order.associateWith { Money.parse(form.values[it].orEmpty().ifBlank { "0" }) ?: return null })
-        SplitType.PERCENT -> SplitSpec.Percent(order.associateWith { Money.parsePercent(form.values[it].orEmpty().ifBlank { "0" }) ?: return null })
-        SplitType.SHARES -> SplitSpec.Shares(order.associateWith { form.values[it].orEmpty().ifBlank { "0" }.toIntOrNull()?.takeIf { w -> w >= 0 } ?: return null })
+        else -> SplitSpec.Exact(order.associateWith { Money.parse(form.values[it].orEmpty().ifBlank { "0" }) ?: return null })
     }
 
     /** What each person's share comes to, as it would be saved; null until the split is complete. */
@@ -128,16 +93,11 @@ object ExpenseFormLogic {
         val spec = spec(form, order) ?: return SplitStatus.Invalid
         return when (form.splitType) {
             SplitType.EQUAL -> if (total == null) SplitStatus.NeedAmount else SplitStatus.Ok
-            SplitType.EXACT -> {
+            else -> {
                 if (total == null) return SplitStatus.NeedAmount
                 val left = total - (spec as SplitSpec.Exact).amounts.values.sum()
                 if (left == 0L) SplitStatus.Ok else SplitStatus.RupeesLeft(left)
             }
-            SplitType.PERCENT -> {
-                val left = 10_000 - (spec as SplitSpec.Percent).basisPoints.values.sum()
-                if (left == 0) SplitStatus.Ok else SplitStatus.PercentLeft(left)
-            }
-            SplitType.SHARES -> if (total == null) SplitStatus.NeedAmount else SplitStatus.Ok
         }
     }
 
@@ -167,18 +127,22 @@ object ExpenseFormLogic {
                 when (out.error) {
                     SplitError.NoParticipants -> FormProblem.NOBODY_SHARES
                     SplitError.AmountTooLarge -> FormProblem.AMOUNT_TOO_LARGE
-                    is SplitError.SharesDoNotAddUp, is SplitError.PercentagesDoNotAddUp -> FormProblem.SPLIT_OFF
+                    is SplitError.SharesDoNotAddUp -> FormProblem.SPLIT_OFF
                     else -> FormProblem.VALUE_INVALID
                 },
             )
         }
     }
 
-    /** True when saving [draft] would change nothing that the edit log records. */
+    /**
+     * True when saving [draft] would change nothing that the edit log records. How the split was
+     * entered doesn't count: an expense saved as shares that reopens as the same amounts is
+     * unchanged.
+     */
     fun sameAs(draft: ExpenseDraft, e: Expense) =
         draft.title == e.title && draft.amountPaise == e.amountPaise && draft.paidBy == e.paidBy &&
             draft.shares == e.shares && draft.category == e.category && draft.note == e.note &&
-            draft.date == e.date && draft.splitType == e.splitType
+            draft.date == e.date
 
     sealed interface Result {
         data class Ok(val draft: ExpenseDraft) : Result

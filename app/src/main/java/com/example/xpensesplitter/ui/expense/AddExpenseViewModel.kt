@@ -141,7 +141,7 @@ class AddExpenseViewModel @AssistedInject constructor(
     }
 
     fun onSplitType(t: SplitType) = edit { f ->
-        if (f.splitType == t) f else f.copy(splitType = t, values = if (t == SplitType.SHARES) order.associateWith { "1" } else emptyMap())
+        if (f.splitType == t) f else f.copy(splitType = t, values = emptyMap())
     }
 
     fun onToggle(uid: String) = edit { f -> f.copy(included = if (uid in f.included) f.included - uid else f.included + uid) }

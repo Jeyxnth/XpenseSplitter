@@ -94,7 +94,7 @@ One screen, amount first.
 
 The split sheet (one step away):
 - **Paid by**: "You" by default; choosing "Several people" shows an amount per person and "₹120 left to assign".
-- **Split**: segmented control Equally · Amounts · Percent · Shares. Each member row has a checkbox (Equally) or a field. A live line at the bottom: "₹120.00 left to assign" / "₹40.00 too much" / "Adds up". Save stays enabled; tapping it with a mismatch scrolls to that line and states it.
+- **Split**: segmented control Equally · Amounts. Expenses saved earlier as percent or shares open as Amounts with the same rupees. Each member row has a checkbox (Equally) or a field. A live line at the bottom: "₹120.00 left to assign" / "₹40.00 too much" / "Adds up". Save stays enabled; tapping it with a mismatch scrolls to that line and states it.
 - Leftover paise in an equal split go to people in name order; the person sees the exact shares before saving.
 
 Validation (inline, on Save):

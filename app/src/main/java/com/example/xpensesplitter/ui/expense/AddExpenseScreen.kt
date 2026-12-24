@@ -314,7 +314,7 @@ private fun PaidBy(vm: AddExpenseViewModel) {
     f.payerAmounts?.let { amounts ->
         Spacer(Modifier.height(8.dp))
         vm.people.forEach { p ->
-            PersonValueRow(p, amounts[p.uid].orEmpty(), suffix = null, prefix = "₹", onChange = { vm.onPayerAmount(p.uid, it) })
+            PersonValueRow(p, amounts[p.uid].orEmpty(), onChange = { vm.onPayerAmount(p.uid, it) })
         }
         val total = Money.parse(f.amountText) ?: 0
         val paid = amounts.values.sumOf { Money.parse(it.ifBlank { "0" }) ?: 0 }
@@ -331,7 +331,7 @@ private fun PaidBy(vm: AddExpenseViewModel) {
 @Composable
 private fun Split(vm: AddExpenseViewModel) {
     val f = vm.form
-    val types = listOf(SplitType.EQUAL, SplitType.EXACT, SplitType.PERCENT, SplitType.SHARES)
+    val types = listOf(SplitType.EQUAL, SplitType.EXACT)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         types.forEachIndexed { i, t ->
             SegmentedButton(
@@ -363,18 +363,12 @@ private fun Split(vm: AddExpenseViewModel) {
                     Text(Money.format(share), style = Xpense.type.amountRow, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            SplitType.EXACT -> PersonValueRow(p, f.values[p.uid].orEmpty(), suffix = null, prefix = "₹") { vm.onValue(p.uid, it) }
-            SplitType.PERCENT -> PersonValueRow(p, f.values[p.uid].orEmpty(), suffix = "%", prefix = null, comesTo = preview?.let { it[p.uid] ?: 0L }) { vm.onValue(p.uid, it) }
-            SplitType.SHARES -> PersonValueRow(p, f.values[p.uid].orEmpty(), suffix = stringResource(R.string.add_shares_unit), prefix = null, number = true, comesTo = preview?.let { it[p.uid] ?: 0L }) { vm.onValue(p.uid, it) }
+            else -> PersonValueRow(p, f.values[p.uid].orEmpty()) { vm.onValue(p.uid, it) }
         }
     }
     when (val s = vm.status) {
         is SplitStatus.RupeesLeft -> StatusLine(
             if (s.paise > 0) stringResource(R.string.add_left, Money.format(s.paise)) else stringResource(R.string.add_over, Money.format(-s.paise)),
-        )
-        is SplitStatus.PercentLeft -> StatusLine(
-            if (s.basisPoints > 0) stringResource(R.string.add_percent_left, Money.formatPercent(s.basisPoints))
-            else stringResource(R.string.add_percent_over, Money.formatPercent(-s.basisPoints)),
         )
         SplitStatus.Invalid -> StatusLine(stringResource(R.string.add_value_invalid))
         else -> Unit
@@ -385,10 +379,6 @@ private fun Split(vm: AddExpenseViewModel) {
 private fun PersonValueRow(
     p: FormPerson,
     value: String,
-    suffix: String?,
-    prefix: String?,
-    number: Boolean = false,
-    comesTo: Long? = null,
     onChange: (String) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -396,19 +386,14 @@ private fun PersonValueRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(if (p.isMe) stringResource(R.string.you) else p.name, style = MaterialTheme.typography.bodyLarge)
-            // For % and shares, the rupees this works out to.
-            comesTo?.let {
-                Text(Money.format(it), style = Xpense.type.amountRow, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
         }
         OutlinedTextField(
             value = value,
-            onValueChange = { t -> onChange(t.filter { it.isDigit() || (!number && (it == '.' || it == ',')) }) },
-            prefix = prefix?.let { { Text(it) } },
-            suffix = suffix?.let { { Text(it) } },
+            onValueChange = { t -> onChange(t.filter { it.isDigit() || it == '.' || it == ',' }) },
+            prefix = { Text("₹") },
             singleLine = true,
             placeholder = { Text("0") },
-            keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Decimal),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             colors = solidFieldColors(),
             modifier = Modifier.width(140.dp),
         )
@@ -439,14 +424,7 @@ private fun problemText(p: FormProblem) = stringResource(
 )
 
 @Composable
-fun splitLabel(t: SplitType) = stringResource(
-    when (t) {
-        SplitType.EQUAL -> R.string.split_equal
-        SplitType.EXACT -> R.string.split_exact
-        SplitType.PERCENT -> R.string.split_percent
-        SplitType.SHARES -> R.string.split_shares
-    },
-)
+private fun splitLabel(t: SplitType) = stringResource(if (t == SplitType.EQUAL) R.string.split_equal else R.string.split_exact)
 
 @Composable
 fun categoryLabel(c: Category) = stringResource(

@@ -73,25 +73,4 @@ object Money {
         val total = rupees * 100 + paise
         return if (total > MAX_PAISE) null else total
     }
-
-    /** "33.33" -> 3333 basis points. Null if not between 0 and 100 with at most two decimals. */
-    fun parsePercent(input: String): Int? {
-        val cleaned = input.trim().removeSuffix("%").trim()
-        if (cleaned.isEmpty() || cleaned == ".") return null
-        if (!cleaned.all { it.isDigit() || it == '.' }) return null
-        val parts = cleaned.split('.')
-        if (parts.size > 2 || parts.getOrElse(1) { "" }.length > 2 || parts[0].length > 3) return null
-        val bp = parts[0].ifEmpty { "0" }.toInt() * 100 + parts.getOrElse(1) { "" }.padEnd(2, '0').toInt()
-        return if (bp > 10_000) null else bp
-    }
-
-    fun formatPercent(basisPoints: Int): String {
-        val whole = basisPoints / 100
-        val rem = basisPoints % 100
-        return when {
-            rem == 0 -> whole.toString()
-            rem % 10 == 0 -> "$whole.${rem / 10}"
-            else -> "$whole.${rem.toString().padStart(2, '0')}"
-        }
-    }
 }

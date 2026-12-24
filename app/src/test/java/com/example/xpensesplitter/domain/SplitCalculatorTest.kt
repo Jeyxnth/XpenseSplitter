@@ -73,46 +73,6 @@ class SplitCalculatorTest {
     }
 
     @Test
-    fun `percentages use basis points and largest remainder`() {
-        // 33.34 / 33.33 / 33.33 % of 100.00
-        val shares = ok(
-            SplitCalculator.split(
-                10_000,
-                SplitSpec.Percent(linkedMapOf("a" to 3_334, "b" to 3_333, "c" to 3_333)),
-            ),
-        )
-        assertEquals(mapOf("a" to 3_334L, "b" to 3_333L, "c" to 3_333L), shares)
-
-        // 50/50 of an odd amount: the extra paisa goes to the first in order.
-        val odd = ok(SplitCalculator.split(101, SplitSpec.Percent(linkedMapOf("b" to 5_000, "a" to 5_000))))
-        assertEquals(mapOf("b" to 51L, "a" to 50L), odd)
-    }
-
-    @Test
-    fun `percentages must add up to 100`() {
-        val e = err(SplitCalculator.split(10_000, SplitSpec.Percent(linkedMapOf("a" to 6_000, "b" to 3_000))))
-        assertEquals(SplitError.PercentagesDoNotAddUp(remainingBasisPoints = 1_000), e)
-    }
-
-    @Test
-    fun `shares split by weight`() {
-        // 2 : 1 : 1 of 1000
-        val shares = ok(SplitCalculator.split(100_000, SplitSpec.Shares(linkedMapOf("a" to 2, "b" to 1, "c" to 1))))
-        assertEquals(mapOf("a" to 50_000L, "b" to 25_000L, "c" to 25_000L), shares)
-
-        // 1 : 1 : 1 of 100.00 matches the equal split
-        val thirds = ok(SplitCalculator.split(10_000, SplitSpec.Shares(linkedMapOf("a" to 1, "b" to 1, "c" to 1))))
-        assertEquals(mapOf("a" to 3_334L, "b" to 3_333L, "c" to 3_333L), thirds)
-    }
-
-    @Test
-    fun `largest remainder beats participant order`() {
-        // 1 : 2 of 1 paisa ... b's exact share is 0.667, a's is 0.333, so b gets it.
-        val shares = ok(SplitCalculator.split(1, SplitSpec.Shares(linkedMapOf("a" to 1, "b" to 2))))
-        assertEquals(mapOf("b" to 1L), shares)
-    }
-
-    @Test
     fun `invalid input is rejected`() {
         assertEquals(SplitError.AmountNotPositive, err(SplitCalculator.split(0, SplitSpec.Equal(abc))))
         assertEquals(SplitError.AmountNotPositive, err(SplitCalculator.split(-5, SplitSpec.Equal(abc))))
@@ -120,18 +80,15 @@ class SplitCalculatorTest {
         assertEquals(SplitError.NoParticipants, err(SplitCalculator.split(100, SplitSpec.Equal(emptyList()))))
         assertEquals(SplitError.DuplicateParticipant, err(SplitCalculator.split(100, SplitSpec.Equal(listOf("a", "a")))))
         assertEquals(SplitError.NegativeValue, err(SplitCalculator.split(100, SplitSpec.Exact(mapOf("a" to 200L, "b" to -100L)))))
-        assertEquals(SplitError.NoParticipants, err(SplitCalculator.split(100, SplitSpec.Shares(linkedMapOf("a" to 0, "b" to 0)))))
-        assertEquals(SplitError.NegativeValue, err(SplitCalculator.split(100, SplitSpec.Shares(linkedMapOf("a" to 2, "b" to -1)))))
-        assertEquals(SplitError.ValueTooLarge, err(SplitCalculator.split(100, SplitSpec.Shares(linkedMapOf("a" to SplitCalculator.MAX_SHARE_WEIGHT + 1)))))
-        assertEquals(SplitError.NegativeValue, err(SplitCalculator.split(100, SplitSpec.Percent(linkedMapOf("a" to 11_000, "b" to -1_000)))))
+        assertEquals(SplitError.NoParticipants, err(SplitCalculator.split(100, SplitSpec.Exact(mapOf("a" to 0L, "b" to 0L)))))
     }
 
     @Test
     fun `largest allowed amount splits without overflow`() {
-        val shares = ok(SplitCalculator.split(Money.MAX_PAISE, SplitSpec.Shares(linkedMapOf("a" to 999, "b" to 1, "c" to 7))))
+        val shares = ok(SplitCalculator.split(Money.MAX_PAISE, SplitSpec.Equal(listOf("a", "b", "c", "d", "e", "f", "g"))))
         assertEquals(Money.MAX_PAISE, shares.values.sum())
-        val pct = ok(SplitCalculator.split(Money.MAX_PAISE, SplitSpec.Percent(linkedMapOf("a" to 1, "b" to 9_999))))
-        assertEquals(Money.MAX_PAISE, pct.values.sum())
+        val exact = ok(SplitCalculator.split(Money.MAX_PAISE, SplitSpec.Exact(mapOf("a" to 1L, "b" to Money.MAX_PAISE - 1))))
+        assertEquals(Money.MAX_PAISE, exact.values.sum())
     }
 
     @Test
